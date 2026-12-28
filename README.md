@@ -60,3 +60,7 @@ docs/
 
 ## Observação de segurança
 As políticas RLS da migration são uma base de desenvolvimento, não uma configuração final de produção. Refine permissões por papel e implemente transações no banco para vendas, estoque e cancelamentos antes de operar.
+
+
+## Publicação no GitHub Pages
+Consulte `docs/PUBLICACAO-GITHUB-PAGES.md`. O repositório usa GitHub Actions para compilar e publicar a pasta `dist` no endereço `/gestao/`.
