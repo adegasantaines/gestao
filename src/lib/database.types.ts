@@ -128,6 +128,24 @@ export interface Database {
         }
         Relationships: []
       }
+      suppliers: {
+        Row: { id: string; name: string; document: string | null; phone: string | null; email: string | null; notes: string | null; active: boolean; created_at: string; created_by: string | null }
+        Insert: { id?: string; name: string; document?: string | null; phone?: string | null; email?: string | null; notes?: string | null; active?: boolean; created_at?: string; created_by?: string | null }
+        Update: { name?: string; document?: string | null; phone?: string | null; email?: string | null; notes?: string | null; active?: boolean }
+        Relationships: []
+      }
+      purchases: {
+        Row: { id: string; supplier_id: string | null; supplier_name: string | null; invoice_number: string | null; invoice_key: string | null; purchased_at: string; received_at: string | null; status: string; total: number; attachment_path: string | null; created_by: string | null; confirmed_by: string | null; confirmed_at: string | null; created_at: string }
+        Insert: { id?: string; supplier_id?: string | null; supplier_name?: string | null; invoice_number?: string | null; invoice_key?: string | null; purchased_at?: string; received_at?: string | null; status?: string; total?: number; attachment_path?: string | null; created_by?: string | null; confirmed_by?: string | null; confirmed_at?: string | null; created_at?: string }
+        Update: { supplier_id?: string | null; supplier_name?: string | null; invoice_number?: string | null; invoice_key?: string | null; purchased_at?: string; status?: string; total?: number; attachment_path?: string | null }
+        Relationships: []
+      }
+      purchase_items: {
+        Row: { id: string; purchase_id: string; product_id: string; quantity: number; unit_cost: number; previous_unit_cost: number; update_product_cost: boolean; line_total: number; created_at: string }
+        Insert: { id?: string; purchase_id: string; product_id: string; quantity: number; unit_cost: number; previous_unit_cost?: number; update_product_cost?: boolean; created_at?: string }
+        Update: { quantity?: number; unit_cost?: number; previous_unit_cost?: number; update_product_cost?: boolean }
+        Relationships: []
+      }
       stock_movements: {
         Row: {
           id: string
@@ -176,6 +194,10 @@ export interface Database {
       cancel_sale: {
         Args: { p_sale_id: string }
         Returns: undefined
+      }
+      confirm_purchase: {
+        Args: { p_purchase_id: string }
+        Returns: string
       }
     }
     Enums: Record<string, never>
