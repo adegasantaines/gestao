@@ -33,7 +33,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    if (!supabase || !isSupabaseConfigured) {
+    const client = supabase
+    if (!client || !isSupabaseConfigured) {
       setLoading(false)
       return
     }
@@ -41,7 +42,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let active = true
 
     const loadRole = async (userId: string) => {
-      const { data, error } = await supabase
+      const { data, error } = await client
         .from('profiles')
         .select('role, active')
         .eq('id', userId)
@@ -58,7 +59,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     const initialize = async () => {
-      const { data, error } = await supabase.auth.getSession()
+      const { data, error } = await client.auth.getSession()
       if (!active) return
 
       const currentSession = error ? null : data.session
@@ -75,7 +76,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     void initialize()
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: listener } = client.auth.onAuthStateChange((_event, nextSession) => {
       if (!active) return
 
       setSession(nextSession)
