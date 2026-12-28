@@ -168,7 +168,16 @@ export interface Database {
         Relationships: []
       }
     }
-    Functions: Record<string, never>
+    Functions: {
+      create_sale: {
+        Args: { p_items: Json; p_payment_method: string }
+        Returns: string
+      }
+      cancel_sale: {
+        Args: { p_sale_id: string }
+        Returns: undefined
+      }
+    }
     Enums: Record<string, never>
     CompositeTypes: Record<string, never>
   }
