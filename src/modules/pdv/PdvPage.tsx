@@ -9,10 +9,6 @@ import { catalogProductTitle as productTitleFor, catalogProductSubtitle as produ
 
 function productTitle(product: Product) { return productTitleFor(product.name, product.sku) }
 function productSubtitle(product: Product) { return productSubtitleFor(product.sku) }
-function productSubtitle(product: Product) {
- const info = product.sku ? catalogDetails[product.sku] : undefined
- return [info?.detail, product.sku ? `Código: ${product.sku}` : ''].filter(Boolean).join(' · ')
-}
 const money = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 export default function PdvPage() {
  const { role } = useAuth(); const [products,setProducts]=useState<Product[]>([]); const [cart,setCart]=useState<CartItem[]>([]); const [search,setSearch]=useState(''); const [payment,setPayment]=useState('pix'); const [loading,setLoading]=useState(true); const [saving,setSaving]=useState(false); const [error,setError]=useState(''); const [success,setSuccess]=useState('')
