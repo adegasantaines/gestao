@@ -1,0 +1,180 @@
+﻿id;sku;name;category;sale_price;cost_price;min_stock;active;delivery_original_active;delivery_price_missing;detail;photo_source;source_filename
+a055e875-1423-5a63-b014-33cb2144e991;p001;Johnnie Walker Red Label;Whiskies;80.0;0;0;True;True;False;Volume a confirmar;provided;Whisky-JOHNNIE-WALKER-Red-Label-Garrafa-750ml.webp
+909620f1-174e-59d7-8aae-58488bbae697;p002;Johnnie Walker Black Label;Whiskies;160.0;0;0;True;True;False;Volume a confirmar;provided;black-750ml_producthero_fullfront_desktop.webp
+7ce1f66c-b64f-51cf-a1f9-470ef56d845f;p003;Johnnie Walker Double Black;Whiskies;200.0;0;0;True;True;False;Volume a confirmar;provided;producthero_lifestyle_desktop.webp
+cd57feb6-8240-596d-92e0-21722531e58d;p004;Johnnie Walker Gold Label;Whiskies;210.0;0;0;True;True;False;Volume a confirmar;provided;2020625_77580.jpg
+4786335a-726b-5554-aa85-d97c944235d4;p005;Buchanan’s Deluxe 12 anos;Whiskies;160.0;0;0;True;True;False;Volume a confirmar;provided;Whisky-BUCHANAN-S-Deluxe-12-anos-Blended-Garrafa-750ml.webp
+9d4dd188-bd4a-5bb5-9925-5ddb0e43d1e5;p006;Maker’s Mark;Whiskies;160.0;0;0;True;True;False;Volume a confirmar;provided;23728068.webp
+605467d3-5142-5a37-8715-e8d06715756e;p007;Jameson;Whiskies;85.0;0;0;True;True;False;Volume a confirmar;provided;202602051744146506novo_projeto_-_2026-02-05t174153-172-pm7iqyk9fy.webp
+895635af-395f-5c8c-8a77-178b848fb03c;p008;Jack Daniel’s Tradicional;Whiskies;120.0;0;0;True;True;False;Volume a confirmar;provided;2024031515401612192-i023vwx8rm.webp
+37898072-c383-5088-ac60-0a6a7142f4d0;p009;Jack Daniel’s Honey;Whiskies;140.0;0;0;True;True;False;Volume a confirmar;provided;Licor-Jack-Daniel-s-Tennessee-Honey-Garrafa-700ml.webp
+41fdf063-d1c1-57b4-beb7-1c92944e22ef;p010;Jack Daniel’s Fire;Whiskies;140.0;0;0;True;True;False;Volume a confirmar;provided;Whisky-JACK-DANIEL-S-Tennessee-Fire-Garrafa-1L.webp
+8ada85d7-39a5-53c7-a456-6ecb4dc9dec4;p011;Jack Daniel’s Blackberry;Whiskies;120.0;0;0;True;True;False;Volume a confirmar;provided;jack-daniel-blackberry.jpg
+1e9e65a8-43c0-5b92-a27d-ba8efc27771f;p012;Jack Daniel’s Gentleman Jack;Whiskies;200.0;0;0;True;True;False;Volume a confirmar;provided;gentleman_jack_1l_181_1_a2c82676d1109bdc6dd2ab66d271dfdc.webp
+6526eea0-2367-559d-afe2-6044e462b62d;p013;Jim Beam Bourbon;Whiskies;80.0;0;0;True;True;False;Volume a confirmar;provided;e90f60714500cdd079d00ea0926b7b24.jpg
+f126046f-a7c2-555a-aaab-bd4920a536ff;p014;Beefeater London Dry;Gins;80.0;0;0;True;True;False;700 ml;provided;IMG_0804.webp
+e8a34b86-2641-581b-ae0d-f4321182e9ff;p015;Beefeater Botanics Lemon & Ginger;Gins;80.0;0;0;True;True;False;700 ml;provided;IMG_0805.jpeg
+6e0237c6-3ca3-5fca-aaed-1b9007b20e85;p016;Beefeater Pink Strawberry;Gins;80.0;0;0;True;True;False;700 ml;provided;IMG_0803.webp
+bda1d8f3-6d0a-5acc-a630-ca741005d985;p017;Tanqueray London Dry;Gins;75.0;0;0;True;True;False;700 ml;provided;IMG_0806.webp
+a3c514ec-c864-5ef1-a0a6-71057a79b95c;p018;Tanqueray Bossa Nova;Gins;0;0;0;False;False;True;700 ml · pausado;provided;IMG_0807.webp
+056ddc52-9c70-56d7-b979-0ed6eb885126;p019;Tanqueray Royale;Gins;85.0;0;0;True;True;False;700 ml;provided;IMG_0809.webp
+d7913858-3b9c-524c-bfe6-3a3dd9cf528c;p020;Tanqueray Sevilla;Gins;85.0;0;0;True;True;False;700 ml;provided;IMG_0808.webp
+ff9412ec-d353-53d4-b60c-5e0dcd736450;p021;Intencion London Dry;Gins;20.0;0;0;True;True;False;900 ml;provided;IMG_0810.webp
+402dd311-fd6f-5bb4-b7cf-a57e8e6acc88;p022;Eternity Gin Morango;Gins;25.0;0;0;True;True;False;Volume a confirmar;provided;download.jpg
+2b4f05fa-63c5-554b-bcdd-491a28e4ef89;p024;Eternity London Dry;Gins;25.0;0;0;True;True;False;950 ml;provided;IMG_0813.webp
+8ba911a8-6b9c-5ff5-b2b3-c4a4bd710ac3;p025;Eternity Melancia;Gins;25.0;0;0;True;True;False;900 ml;provided;IMG_0812.webp
+d7b3e010-48ee-553c-88a2-c2bd4e161f3c;p026;Bombay Sapphire;Gins;0;0;0;False;False;True;750 ml;provided;IMG_0814.webp
+4ef7ef8b-6511-543b-b108-ae68f8ef8a67;p027;Gordon’s London Dry;Gins;0;0;0;False;False;True;750 ml;provided;IMG_0815.jpeg
+ec0c05de-2080-5858-a27a-732bfb58f479;p028;Larios Original;Gins;75.0;0;0;True;True;False;700 ml;provided;IMG_0816.webp
+93723a14-8274-5b57-aae9-3083abd88ea5;p029;Malibu Original;Licores e aperitivos;65.0;0;0;True;True;False;750 ml;provided;IMG_0817.webp
+d2adced7-c053-57e8-8452-976801d20fa2;p030;Amarula Cream;Licores e aperitivos;120.0;0;0;True;True;False;750 ml;provided;IMG_0820.webp
+204e3c8e-7842-5948-b423-6258bee44737;p031;Frangelico;Licores e aperitivos;125.0;0;0;True;True;False;700 ml;provided;IMG_0821.webp
+b64e69fd-5378-50d1-a012-8b1cffe4ccf4;p032;Campari;Licores e aperitivos;60.0;0;0;True;True;False;748 ml · referência a confirmar;provided;IMG_0819.webp
+5a630e40-35ee-53fd-aebf-6baabce7e386;p033;Aperol;Licores e aperitivos;0;0;0;False;False;True;750 ml;provided;IMG_0822.webp
+71147c61-8152-55ef-9858-0b6180b09d07;p034;Caravella Limoncello;Licores e aperitivos;80.0;0;0;True;True;False;750 ml;provided;IMG_0823.webp
+38ef5f2f-4a58-56e7-a257-fc21808122d4;p035;Heineken;Cervejas;5.0;0;0;True;True;False;350 ml;provided;01_18691_01.webp
+7ff73667-ae5a-51f0-99df-15880dd4f034;p036;Spaten;Cervejas;4.5;0;0;True;True;False;350 ml;provided;e046261326978254a2c1d02b9b8c97f9.jpg
+63f8c5e4-0bde-573b-9aa1-d1633b587b50;p037;Brahma Duplo Malte;Cervejas;4.0;0;0;True;True;False;350 ml;provided;Cerveja-BRAHMA-Duplo-Malte-Lata-350ml.webp
+1d582cc8-0a07-5613-88b3-0891bf87e3b5;p038;Skol;Cervejas;3.0;0;0;True;True;False;269 ml;provided;cerveja_skol_lata_269ml_1_20251207175433_f0fe557fa2c9.webp
+fed50025-620c-58ee-a621-89a2c8220bec;p039;Skol;Cervejas;4.0;0;0;True;True;False;350 ml;provided;download.webp
+40107acf-8976-53c9-b5e0-781d5d3ccd5c;p040;Skol;Cervejas;5.0;0;0;True;True;False;550 ml;provided;images(2).webp
+9066d77a-6f10-5468-92cf-12861297e7f1;p041;Amstel;Cervejas;3.0;0;0;True;True;False;269 ml;provided;images.jpg
+cf9df7d5-83c8-51e3-8704-dc1ca74e3f8d;p042;Império;Cervejas;2.5;0;0;True;True;False;269 ml;provided;images(3).webp
+d3fe90a7-055b-58d1-8ddd-414471391277;p043;Original lata;Cervejas;0;0;0;False;False;True;350 ml;provided;IMG_0824.jpeg
+d71461c7-e4e5-51f6-865f-3da855845c64;p044;Budweiser lata;Cervejas;3.5;0;0;True;True;False;Volume a confirmar;provided;IMG_0825.jpeg
+d5fb44d5-4d87-563e-bd70-08dae7d09863;p045;Brahma Chopp lata;Cervejas;4.0;0;0;True;True;False;350 ml;provided;IMG_0826.jpeg
+8e89bd69-6911-5113-a01f-5f4d6269dcca;p046;Itaipava lata;Cervejas;3.0;0;0;True;True;False;350 ml;provided;30a154_d19dc1f46d8644398a43a783f6530411~mv2_d_1200_1200_s_2.jpg
+1fd2d39e-5b05-5e48-84eb-26753daaed8e;p047;Corona Extra Long Neck;Cervejas;7.0;0;0;True;True;False;Volume a confirmar;provided;IMG_0829.jpeg
+6e0c069e-34c0-5612-a221-6018dbc99251;p048;Eisenbahn;Cervejas;4.0;0;0;True;True;False;Garrafa · 600 ml;provided;Nunes-Bebidas-CERVEJA-EISENBAHN-PILSEN-GARRAFA-600-ML.jpg
+1dd7623d-f605-503e-9d07-26e9edb6c2bc;p049;Coca-Cola;Refrigerantes;10.0;0;0;True;True;False;2 litros;provided;refrigerante-coca-cola-garrafa-2-l-1.webp
+c2ba9654-40ca-5ad8-b039-d5d26a0ed063;p050;Fanta;Refrigerantes;9.0;0;0;True;True;False;2 litros;provided;fanta-2l.webp
+00732b70-99b5-51a4-80fb-6ee676f960e7;p051;Sukita;Refrigerantes;7.0;0;0;True;True;False;2 litros;provided;refrigerante-sukita-laranja-garrafa-2l-1.webp
+49fa2cfe-6e8b-5d2f-81e4-279e00a05740;p051-v2;Sukita;Refrigerantes;0;0;0;False;False;True;2 litros;provided;7891991297172.jpg
+2787d48c-6248-523b-8535-af017fef5cd3;p051-v3;Sukita;Refrigerantes;0;0;0;False;False;True;2 litros;provided;refrigerante-sukita-uva-garrafa-2l-1.webp
+6825a429-51ba-5f2d-b36d-e83d5446200a;p052;Pepsi;Refrigerantes;9.0;0;0;True;True;False;2 litros;provided;684aa8b4de352ad9b6bbc76f199740a1.jpg
+d7cf8648-c6e8-5134-9ed1-1b0d83f962c8;p053;Guaraná Antarctica;Refrigerantes;9.0;0;0;True;True;False;2 litros;provided;refrigerante-guarana-antarctica-garrafa-2l-1.webp
+fc8688a7-e579-5b69-871e-da4a0c0f0ce8;p054;Dolly;Refrigerantes;5.5;0;0;True;True;False;2 litros;provided;images(4).webp
+ed506a67-210b-5740-88db-7cbee4e98890;p055;IT!;Refrigerantes;5.5;0;0;True;True;False;2 litros;provided;images(7).webp
+988ee6b4-d27b-54bf-974b-3d9d365e5e3e;p056;Red Bull;Energéticos;10.0;0;0;True;True;False;Lata · 250 ml;provided;611269991000-99-2-1200-72-rgb.png
+d7d0234d-9a99-5b1d-9f97-e4a1ebe542ac;p056-v2;Red Bull;Energéticos;10.0;0;0;True;True;False;Lata · 250 ml;provided;602adf9236cf63b5f233d2bf1f0c0f5c.avif
+e360fff9-73c8-5826-a393-4a8ff6998c17;p056-v3;Red Bull;Energéticos;10.0;0;0;True;True;False;Lata · 250 ml;provided;dd11c2af3b1f80266d7d7095bf86440f.avif
+8f5825e3-5a2b-5fb2-bd6d-ff0ca8d88548;p056-v4;Red Bull;Energéticos;10.0;0;0;True;True;False;Lata · 250 ml;provided;2020124_99921.jpg
+153d2043-c8bf-52c2-9609-6f7f02529ae9;p056-v5;Red Bull;Energéticos;10.0;0;0;False;False;False;Lata · 250 ml;provided;158574-800-800.png
+372863a4-cae4-5a7e-a62a-4d500398b09c;p057;Monster;Energéticos;9.0;0;0;True;True;False;Lata · 473 ml;provided;Bebida-Monster-Energizante-Lata-473ml-1-317.webp
+7524a50c-de0f-542d-b74f-8deea9dea507;p057-v2;Monster;Energéticos;9.0;0;0;True;True;False;Lata · 473 ml;provided;sg-11134201-23030-tflkq3xf6vov98.jpg
+603fbdb7-b885-5cd0-9a4f-caa73e3eab96;p057-v3;Monster;Energéticos;9.0;0;0;True;True;False;Lata · 473 ml;provided;energetico_monster_energy_absolutely_zero_473_ml_1371_1_8e42de24bf5dd0b8f2c59949a358c24b.webp
+f497ed5f-24bb-5f85-b6c1-ad116096be75;p057-v4;Monster;Energéticos;9.0;0;0;True;True;False;Lata · 473 ml;provided;Monster-Mango-Loco-473-Ml-2-837702.jpg
+95920488-e9b3-5139-ad29-eb7874c3d8c9;p057-v5;Monster;Energéticos;9.0;0;0;False;False;False;Lata · 473 ml;provided;100244036-MONSTER-ENERGIZANTE-ENERGY-ULTRA-473-ML-LATA.webp
+b413fbf4-5ef1-5db8-b0fa-1701408890d0;p058;Baly;Energéticos;5.0;0;0;True;True;False;Lata · volume a confirmar;provided;images(20261215-173916).webp
+471d6c1f-4012-5c10-b4c4-4a77b16e7c9c;p059;Baly;Energéticos;10.0;0;0;True;True;False;2 litros;provided;Tradicional_-_Energético_Baly_2L_-_PNG.png
+d39859e2-6cab-53bc-9476-a478ba889f2e;p060;Vibe;Energéticos;10.0;0;0;True;True;False;Lata · 473 ml;provided;22425_mockup_lata_vibe_original_473ml_sleeve2_1.png
+db34a939-98a5-5eb5-bbe2-1cc8a3914b9e;p060-v2;Vibe;Energéticos;0;0;0;False;False;True;Lata · 473 ml;provided;19047-energetico-vibe-melancia-473ml_20231023094809.jpg
+722ae685-9382-585c-ad0e-6892b70f55ae;p060-v3;Vibe;Energéticos;0;0;0;False;False;True;Lata · 473 ml;provided;sg-11134201-7rffd-m9kd4e80qped9e.jpg
+ccc74273-bba0-5459-a124-9a05ba8014e7;p061;Smirnoff Ice;Ice e chopp de vinho;5.5;0;0;True;True;False;Volume a confirmar;provided;images(2).jpg
+68a20d42-bd17-5f96-893f-f55fbf82c20b;p062;Cabaré Ice;Ice e chopp de vinho;5.5;0;0;True;True;False;Volume a confirmar;provided;images(3).jpg
+39404eb4-47b9-5961-8fe8-b61d6241cc1a;p063;51 Ice;Ice e chopp de vinho;5.5;0;0;True;True;False;275 ml;provided;download(2).webp
+80ee6329-7ae4-5284-8eae-2c74437dcd0a;p064;Pink Moon;Ice e chopp de vinho;4.5;0;0;True;True;False;275 ml;provided;202511031553338045novo_projeto_-_2025-10-30t160413-495-c395g4cbfk.webp
+46316f09-b2e2-5b72-8d1b-4f33ee0221ff;p065;Draft;Ice e chopp de vinho;10.0;0;0;True;True;False;Volume a confirmar;provided;images(8).jpg
+e10c0bd0-feb2-566a-b93d-4e9227e55462;p066;Mansão Maromba;Ice e chopp de vinho;16.0;0;0;True;True;False;Volume a confirmar;provided;images(20261215-174456).webp
+f4c95bc6-27b1-5fe0-b73b-0b258c19fba4;p067;Amstel;Fardos;35.0;0;0;True;True;False;12 latas · 269 ml;provided;amstel-1024x1024.webp
+84b13100-10f6-50ec-a425-30179646da85;p068;Itaipava;Fardos;28.0;0;0;True;True;False;12 latas · 269 ml;provided;cerveja_itaipava_cx_12und_a1db3ada-317f-4009-abd9-f39fb7115fe3.jpg
+34090398-7e93-5ae5-b470-b81bda411697;p069;Skol;Fardos;40.0;0;0;True;True;False;15 latas · 269 ml;provided;download.jpg
+781af4ab-f7b2-5a8d-975e-5d671d3699f2;p070;Império;Fardos;38.0;0;0;True;True;False;15 latas · 269 ml;provided;273613.webp
+5ddf698e-5215-5029-a3d3-e3273c4643fa;p071;Budweiser;Fardos;45.0;0;0;True;True;False;15 latas · 269 ml;provided;7891991307437.jpg
+0abd3768-ce89-54d8-8e8b-305bf9ef5dc9;p072;Heineken;Fardos;34.0;0;0;True;True;False;8 latas · 269 ml;provided;heineken-1024x1024.webp
+e4353ac1-bb09-5e2f-85db-8124a94eeab8;p073;Original;Fardos;50.0;0;0;True;True;False;15 latas · 269 ml;provided;caixa-de-original-269ml-pack-8und.webp
+21b71796-739d-5eab-916e-a075888a6d62;p074;Brahma Duplo Malte;Fardos;44.0;0;0;True;True;False;12 latas · 350 ml;provided;cd9df57f2acf8b3bf682d02aff600397_avif.webp
+fb5699c0-1a03-51b2-a045-86a4c0d22319;p075;Jack Daniel’s Old No. 7;Combos de whisky;170.0;0;0;True;True;False;1 garrafa + 4 Red Bull 250 ml + 4 gelos de coco;provided;5afa7a7a-7f53-4efb-bb05-0f2c87887b63.png
+3a6eb709-b9f6-5a76-aebe-d3ae66a71246;p076;Johnnie Walker Red Label;Combos de whisky;125.0;0;0;True;True;False;1 garrafa + 4 Red Bull 250 ml + 4 gelos (2 coco e 2 maracujá);provided;a3e29d9d-7b81-414b-93dc-59993995742d.png
+4e0279f2-5103-50c0-9c51-9e3c33b45c90;p077;Johnnie Walker Black Label;Combos de whisky;180.0;0;0;True;True;False;1 garrafa + 4 Red Bull 250 ml + 4 gelos (2 coco e 2 maracujá);provided;c07c4b8c-8636-4515-93e3-a9b2cbd03dde.png
+c5ef3578-df65-58da-8ce2-f212ee21ccc8;p078;Johnnie Walker Double Black;Combos de whisky;240.0;0;0;True;True;False;1 garrafa + 4 Red Bull 250 ml + 4 gelos (2 coco e 2 maracujá);provided;64e688fb-986a-41b3-a356-7e2a4ab28a76.png
+5afa6fbb-9231-5e27-94ec-81dc6fd44d20;p079;Johnnie Walker Gold Label;Combos de whisky;260.0;0;0;True;True;False;1 garrafa + 4 Red Bull 250 ml + 4 gelos (2 coco e 2 maracujá);provided;72856186-6454-4c9c-89fa-b6359a0103cc.png
+8d3a5ca2-1f8d-5acb-971f-f90dd4c1fbdb;p080;White Horse;Combos de whisky;110.0;0;0;True;True;False;1 garrafa + 4 Red Bull 250 ml + 4 gelos (2 coco e 2 maracujá);provided;ee31a24f-7b39-415c-ae92-d56293c3c9a1.png
+75e8d132-d98e-5e9c-8913-b2adcbb99de4;p081;Ballantine’s;Combos de whisky;120.0;0;0;True;True;False;1 garrafa + 4 Red Bull 250 ml + 4 gelos (2 coco e 2 maracujá);provided;f518105e-db26-4f72-8b79-c0ed44563523.png
+2342fdb2-2f8d-597c-9dbc-b12f41f33d50;p082;Buchanan’s Deluxe;Combos de whisky;190.0;0;0;True;True;False;1 garrafa + 4 Red Bull 250 ml + 4 gelos (2 coco e 2 maracujá);provided;6c05c9f0-f257-4d84-9411-fa6a24a221ab.png
+78a7fba5-f8d8-572f-8be0-375338d494ca;p083;Jim Beam;Combos de whisky;120.0;0;0;True;True;False;1 garrafa + 4 Red Bull 250 ml + 4 gelos (2 coco e 2 maracujá);provided;8e13cf0f-62c5-454c-8860-032d8bba4286.png
+c8b2f0cd-f2af-5a02-9d41-c23c1d6268da;p084;Budweiser Long Neck;Cervejas;0;0;0;False;False;True;Volume a confirmar;provided;IMG_0831.jpeg
+655287d2-f615-5ad1-8ef7-213369760496;p085;Stella Artois Long Neck;Cervejas;0;0;0;False;False;True;Volume a confirmar;provided;IMG_0830.jpeg
+33f26b8e-261f-586f-85c4-74bd78f7ae82;p086;Heineken Long Neck;Cervejas;0;0;0;False;False;True;Volume a confirmar;provided;IMG_0828.webp
+8110c31e-7820-5440-a666-c3d598cb98b2;p087;Intencion Melancia;Gins;20.0;0;0;True;True;False;900 ml;provided;IMG_0811.webp
+ba8c45fe-6d7e-5050-9b09-db0f12c235e7;p088;Gilbey’s Special Dry;Gins;0;0;0;False;False;True;700 ml;provided;images.webp
+11af11c7-18a0-5805-a503-71db78dc2a8e;p089;Eternity Gin Coco e Açaí;Gins;25.0;0;0;True;True;False;Volume a confirmar;provided;images(1).webp
+af736965-a59f-556e-a136-1993e0caf4af;p090;Maker’s Mark;Combos de whisky;0;0;0;False;False;True;1 garrafa + 4 Red Bull 250 ml + 4 gelos (2 coco e 2 maracujá);provided;f28eaef1-dc20-4a50-9134-bd2977378bec.png
+fb777063-ce2d-5e47-8a75-b63a1abcdd03;p091;Gentleman Jack;Combos de whisky;0;0;0;False;False;True;1 garrafa + 4 Red Bull 250 ml + 4 gelos (2 coco e 2 maracujá);provided;f1aba5d3-70f9-43b9-ab0c-fa4e713f87e8.png
+3d755e54-a729-5411-9a5a-92456d5679cb;p092;Jack Daniel’s Blackberry;Combos de whisky;0;0;0;False;False;True;1 garrafa + 4 Red Bull 250 ml + 4 gelos (2 coco e 2 maracujá);provided;373f4bca-27df-4394-91ad-138636c941c0.png
+62c268aa-5df3-5cc3-88d2-f5cc5a0673f2;p093;Jack Daniel’s Honey;Combos de whisky;0;0;0;False;False;True;1 garrafa + 4 Red Bull 250 ml + 4 gelos (2 coco e 2 maracujá);provided;19f49ee2-7ebe-4b00-a5f5-951db5f79773.png
+fd90aed2-91ff-5dc0-9623-36bffcc8ea5b;p094;Jack Daniel’s Fire;Combos de whisky;0;0;0;False;False;True;1 garrafa + 4 Red Bull 250 ml + 4 gelos (2 coco e 2 maracujá);provided;3b15f437-d7f2-4db8-8e52-e9cd6ffd24c2.png
+08690976-9286-5861-8dde-6514d6c6b311;p095;Jameson;Combos de whisky;0;0;0;False;False;True;1 garrafa + 4 Red Bull 250 ml + 4 gelos (2 coco e 2 maracujá);provided;c90a861e-b7e3-46de-b3f1-1f8a271d34c5.png
+7c8fa7bc-de05-5389-9cd7-c7aa79aff55f;p096;Marlboro;Cigarros;17.5;0;0;False;False;False;;;
+611a95c5-12f6-50fa-bb6a-31c60d77514a;p097;Carlton;Cigarros;17.5;0;0;False;False;False;;;
+1260287f-822b-5f89-80bc-5d5b1f16f55f;p098;Rothmans;Cigarros;12.0;0;0;False;False;False;;;
+d913e91a-e093-53b1-93a2-5f902bf6a429;p099;Winston;Cigarros;11.0;0;0;False;False;False;;;
+e21eb22c-ca85-5456-84f3-a6bd7ed0734a;p100;Gudang;Cigarros;36.0;0;0;False;False;False;;;
+2ddce417-7eef-59c0-9201-d6b70fc10c99;p101;LM;Cigarros;11.0;0;0;False;False;False;;;
+4b5a451d-0458-56e3-90de-23c24345cb50;p102;Chesterfield;Cigarros;11.0;0;0;False;False;False;;;
+ff8655ca-db2d-5591-8310-6ed01db2a070;p103;Seda Zomo;Tabacaria;3.0;0;0;True;True;False;Sedas;provided;FhaTY3x-17.png
+f41fa7d7-c298-5f8b-8546-1e9cc0fb7c5a;p104;Seda Sadhu longa;Tabacaria;5.0;0;0;True;True;False;Sedas;provided;3413079-3.webp
+fb28e3da-ec20-5deb-9539-a47dc139d7ae;p105;Seda Acrema;Tabacaria;3.0;0;0;True;True;False;Sedas;provided;BZ7x7Ub.jpg
+d225293d-f031-554b-80cc-0046179de41a;p106;Seda Papelito;Tabacaria;3.5;0;0;True;True;False;Sedas;provided;SedaPAPELITOtradicional_avif.webp
+380454e1-d18c-5b88-9831-e98f7e9b535c;p107;Seda OCB;Tabacaria;5.0;0;0;True;True;False;Sedas;provided;sku-3704-d-kit-seda-ocb-slim-king-size-misto-caixa-com-50.gif
+61e4cbe6-55b5-5af5-b564-fb9fabcf80ae;p108;Onix;Tabacaria;10.0;0;0;False;False;False;Tabacos;;
+f0979fc2-2fa8-52d8-82b2-1e2a49e98408;p109;ZGY;Tabacaria;10.0;0;0;False;False;False;Tabacos;;
+891ef5a4-1509-5692-a472-6c0d36df31d5;p110;Sense;Tabacaria;10.0;0;0;False;False;False;Tabacos;;
+0975beae-61b8-549c-b4cb-b349af2e2089;p111;OCB;Tabacaria;5.0;0;0;False;False;False;Tabacos;;
+c10ba5b3-b883-5bdd-80ad-62b70a187a75;p112;Tabaco Acrema;Tabacaria;15.0;0;0;False;False;False;Tabacos;;
+75a6210a-16c1-547a-b856-d3c66a0165dc;p113;Santorini;Tabacaria;15.0;0;0;False;False;False;Tabacos;;
+e285ffa7-1543-5c93-a6a0-5c712331dec5;p114;Amsterdam;Tabacaria;15.0;0;0;False;False;False;Tabacos;;
+870cc197-0a65-5c68-9515-bc5b09a88aa7;p115;Tô na Mão;Tabacaria;10.0;0;0;False;False;False;Tabacos;;
+32601e0e-b08d-505e-acfa-8773b5bb89fe;p116;TA;Tabacaria;15.0;0;0;False;False;False;Tabacos;;
+f9b07308-440f-58f3-99e7-5ac42cbb727c;p117;Piteira longa;Tabacaria;5.0;0;0;True;True;False;Piteiras;provided;15397265060-display-piteira-papelito-2x1-longa-1.jpg
+3703c4c0-61d3-5506-878d-1e341e2863ff;p118;Piteira Papelito longa;Tabacaria;5.0;0;0;True;True;False;Piteiras;provided;caixa_piteira_papelito_mega_longa_dupla_2x1_08-bwny3rpvyl.webp
+5bfb56e4-3073-5f55-883d-feca1ff8ac22;p119;Piteira Mega Large Sadhu;Tabacaria;5.0;0;0;True;True;False;Piteiras;provided;fCZD7YF-1024x1024.jpg
+fa1a2959-0363-5520-a3ee-9e05e17ba04f;p120;Piteira X-Large Guru;Tabacaria;4.0;0;0;True;True;False;Piteiras;provided;caixa_de_piteira_guru_spirit_x_large_brown_c_20_12326_1_a95da66ba0079c601ce1158238b8d7ad.webp
+a1eb8eb7-b6dd-511b-aee3-166109237ce0;p121;Piteira Tonabe pequena;Tabacaria;4.0;0;0;True;True;False;Piteiras;provided;b1a823960f7cbeede474c6fb79cec801-4cvthr88v0.webp
+702602ea-2fc4-54bc-9b8e-d75b62faf059;p122;Salgadinho Fofura;Salgadinhos;3.0;0;0;True;True;False;;provided;eaa5b2d05a53aca79ef941694afe9070.jpg
+8c6180fe-cf61-5447-af99-7bcd893b9a7c;p123;Torcida;Salgadinhos;3.0;0;0;True;True;False;;provided;br-11134207-7r98o-m2cvlfkxefd2a2.jpg
+373e7fa0-b5dc-5606-82db-8213db1012b7;p124;Carvão Fumax 500 g;Carvão e acessórios;18.0;0;0;True;True;False;Narguilé;provided;carvaofumax500g-0v8ive9ru3.webp
+af742e3a-ba43-50c0-a5fe-89ce91c8a72a;p125;Carvão Fumax 1 kg;Carvão e acessórios;36.0;0;0;True;True;False;Narguilé;provided;download_1.jpg
+136e54ca-118f-559a-a307-72607b28e1c9;p126;Carvão salto;Carvão e acessórios;1.5;0;0;True;True;False;;provided;6495212991_Carvao-de-coco-para-narguile-hexagonal-4-600x450.webp
+5bbf847b-ab03-55d2-8ebd-75de9a38ede3;p127;Alumínio solto;Carvão e acessórios;1.0;0;0;True;True;False;Unidade;provided;download_28bc4d.jpg
+440ba27b-85c1-5b6a-af4e-c18191be7ff1;p128;Vinho Pérgola;Vinhos;24.0;0;0;True;True;False;;provided;vinho-pergola-tinto-suave-1-litro-2.jpg
+0acad9eb-4de9-5379-8d94-bded47c7b8d7;p129;Vinho Santomé;Vinhos;19.0;0;0;True;True;False;;provided;172238-800-auto.webp
+79f1b860-5d68-56ca-b269-63a36a080d70;p130;Cachaça Velho Barreiro;Cachaças;15.0;0;0;True;True;False;;provided;aguardente-de-cana-velho-barreiro.jpg
+a6821cd7-c7a1-53c5-a8a0-730d2921f9f3;p131;Cachaça 51;Cachaças;14.0;0;0;True;True;False;;provided;Cachaca-Tradicional-51-Garrafa-965ml.png
+039c999f-cf5f-555d-98ed-9a9b39ecb2da;p132;Conhaque de Alcatrão São João da Barra;Cachaças;22.0;0;0;True;True;False;;provided;258976-1.webp
+59a049f8-20a5-5e70-8c88-006e20e53ceb;p133;Conhaque Dreher;Cachaças;21.0;0;0;True;True;False;;provided;263019.webp
+158d4705-4f1d-551d-a4a4-f151aceabab6;p134;Itaipava lata;Cervejas;2.5;0;0;True;True;False;269 ml;provided;7897395040307.jpg
+fc8924c1-d9b7-5dbc-a5c8-9ce0f1e5ef0a;p135;Heineken;Fardos;60.0;0;0;False;False;False;350 ml · quantidade a confirmar;provided;ExibirObjetoMidia.jpg
+64b2fccc-89ed-5e7e-af7d-b1ba3399b6af;p054-v2;Dolly;Refrigerantes;5.5;0;0;True;True;False;2 litros;provided;images(5).webp
+d86138d2-c1c4-5746-82fb-d32459f658a3;p054-v3;Dolly;Refrigerantes;5.5;0;0;True;True;False;2 litros;provided;images(6).webp
+077b8635-195c-5283-bff0-355a4f42e6d1;p055-v2;IT!;Refrigerantes;5.5;0;0;True;True;False;2 litros;provided;images(8).webp
+b806a337-b57f-5889-bf4e-07faf0fa3b40;p055-v3;IT!;Refrigerantes;5.5;0;0;True;True;False;2 litros;provided;images(9).webp
+45e05894-1636-5ee1-a59a-97787656e870;p055-v4;IT!;Refrigerantes;5.5;0;0;True;True;False;2 litros;provided;images(10).webp
+96cd7a60-6f77-5ae0-8cb8-e5845d8246e0;p058-v2;Baly;Energéticos;5.0;0;0;True;True;False;Lata · volume a confirmar;provided;images(20261215-173931).webp
+951930c2-df63-5c7b-bd3b-1395cea660c7;p058-v3;Baly;Energéticos;5.0;0;0;True;True;False;Lata · volume a confirmar;provided;images(1).jpg
+ccd01aa5-acb6-5873-8cd9-721eb8a77c81;p058-v4;Baly;Energéticos;5.0;0;0;True;True;False;473 ml;provided;images(20261215-173954).webp
+5e204bec-b705-5433-bd84-311249cf4079;p058-v5;Baly;Energéticos;5.0;0;0;True;True;False;473 ml;provided;images(20261215-173958).webp
+50ada965-cf6b-5e65-9e0e-f64a94ee7054;p061-v2;Smirnoff Ice;Ice e chopp de vinho;5.5;0;0;True;True;False;Volume a confirmar;provided;images(20261215-174059).webp
+9fd1b637-81cb-592e-9fcb-0eab75cf1e07;p061-v3;Smirnoff Ice;Ice e chopp de vinho;5.5;0;0;True;True;False;Volume a confirmar;provided;images(20261215-174111).webp
+78cbcb1b-e089-5fea-8ddf-391fb3fab5ae;p061-v4;Smirnoff Ice;Ice e chopp de vinho;5.5;0;0;True;True;False;Volume a confirmar;provided;images(20261215-174116).webp
+e9fd0542-9528-5f27-bc35-cbfce7a5af84;p062-v2;Cabaré Ice;Ice e chopp de vinho;5.5;0;0;True;True;False;Volume a confirmar;provided;images(4).jpg
+ea3467f1-8fb1-58e9-9684-5d37d6811a24;p062-v3;Cabaré Ice;Ice e chopp de vinho;5.5;0;0;True;True;False;275 ml;provided;images(5).jpg
+4b58211c-e0c7-5cc9-b64f-228142258d6c;p062-v4;Cabaré Ice;Ice e chopp de vinho;5.5;0;0;True;True;False;275 ml;provided;images(20261215-174238).webp
+d3498604-119d-556a-b1bd-642764bb037a;p063-v2;51 Ice;Ice e chopp de vinho;5.5;0;0;True;True;False;275 ml;provided;images(6).jpg
+3f53d3b4-af9e-52c3-a89d-b18a814f6f1f;p063-v3;51 Ice;Ice e chopp de vinho;5.5;0;0;True;True;False;275 ml;provided;images(7).jpg
+dd1083c2-ed98-527d-81f1-901bcad70403;p063-v4;51 Ice;Ice e chopp de vinho;5.5;0;0;True;True;False;275 ml;provided;images(20261215-174340).webp
+1192866b-2456-5689-8456-2faee6205147;p063-v5;51 Ice;Ice e chopp de vinho;5.5;0;0;True;True;False;275 ml;provided;images(20261215-174347).webp
+5c120b06-81f6-5675-9a52-22ff7b58b34b;p063-v6;51 Ice;Ice e chopp de vinho;5.5;0;0;True;True;False;275 ml;provided;images(20261215-174354).webp
+bab0241f-f4f5-55e8-9849-714af45e43a5;p063-v7;51 Ice;Ice e chopp de vinho;5.5;0;0;True;True;False;275 ml;provided;images(20261215-174402).webp
+3359acc7-d18f-5d6d-94b1-38ccef919675;p066-v2;Mansão Maromba;Ice e chopp de vinho;16.0;0;0;True;True;False;Volume a confirmar;provided;images(9).jpg
+2d6827cf-c584-59cb-889a-c1ff41e3e979;p066-v3;Mansão Maromba;Ice e chopp de vinho;16.0;0;0;True;True;False;Volume a confirmar;provided;images(10).jpg
+a0926f87-ef72-5294-ba9e-4c6cd7f6c30d;p066-v4;Mansão Maromba;Ice e chopp de vinho;16.0;0;0;True;True;False;Volume a confirmar;provided;images(20261215-174544).webp
+1b49ced6-b533-5a48-8373-f3bae9694c96;p066-v5;Mansão Maromba;Ice e chopp de vinho;16.0;0;0;True;True;False;Volume a confirmar;provided;images(20261215-174551).webp
+bf5969c4-717a-5873-a017-df4d5a3d9dea;p066-v6;Mansão Maromba;Ice e chopp de vinho;16.0;0;0;True;True;False;Volume a confirmar;provided;images(20261215-174558).webp
+91c36d85-112c-56e2-a795-4dce598d19f8;pgc01;Eternity Gin + Baly;Combos de gin;40.0;0;0;True;True;False;1 garrafa de Baly 2 L (sabor à escolha) + 4 gelos;provided;8c21ee32-2b79-4bbd-9e51-2a87bb675f70.webp
+307342fb-3e02-57c0-9d7c-ead5a2ef53ca;pgc02;Intencion Gin + Baly;Combos de gin;30.0;0;0;True;True;False;1 garrafa de Baly 2 L (sabor à escolha) + 4 gelos;provided;17508607-b47a-46bd-9c16-435ba741dd22.webp
+7689c62f-b8bd-58c5-bd12-7b09e44821d4;pgc03;Tanqueray Royale;Combos de gin;150.0;0;0;True;True;False;1 garrafa + 4 Red Bull 250 ml + 4 gelos;provided;8737fef7-6e67-45aa-9dca-86b81d521c1c.webp
+4b62d3ce-7158-5af2-acd9-3b22db6caeb9;pgc04;Tanqueray Sevilha;Combos de gin;150.0;0;0;True;True;False;1 garrafa + 4 Red Bull 250 ml + 4 gelos;provided;c66c0f80-b85d-4e86-bc16-df5d8b9f2781.webp
+005f4eb0-5bd8-5131-9a7c-1edb39650cc6;pgc05;Tanqueray London;Combos de gin;130.0;0;0;True;True;False;1 garrafa + 4 Red Bull 250 ml + 4 gelos;provided;aa994b18-792c-4df8-a9bd-8a210074d71f.webp
+ce9d453c-bb5c-5c17-a987-1722c66329e6;pgc06;Beefeater (todos os sabores);Combos de gin;130.0;0;0;True;True;False;1 garrafa + 4 Red Bull 250 ml + 4 gelos;provided;c72be5bd-5d4a-499c-8f4e-23a31af7befb.webp
+884459e9-3bf5-59b9-ad93-ab28fd4f2fe3;pgc07;Rocks;Combos de gin;75.0;0;0;True;True;False;1 garrafa + 4 Red Bull 250 ml + 4 gelos;provided;b966487d-f63f-44d3-8115-9fa9e46c1083.webp
