@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Search, Plus, Pencil, Power, RefreshCw, Package } from 'lucide-react'
 import { useAuth } from '../../auth/AuthProvider'
 import { supabase } from '../../lib/supabase'
+import { catalogProductTitle, catalogProductSubtitle } from './catalogDetails'
 
 type Category = { id: string; name: string }
 type Product = {
@@ -117,7 +118,7 @@ export default function ProductsPage() {
       </form>}
       {loading ? <div className="table-empty">Carregando produtos…</div> : visible.length === 0 ? <div className="table-empty"><Package size={26}/><strong>Nenhum produto encontrado</strong><span>Altere os filtros ou cadastre um produto.</span></div> :
       <div className="table-wrap"><table className="data-table"><thead><tr><th>Produto</th><th>Categoria</th><th>Preço custo</th><th>Preço venda</th><th>Estoque</th><th>Status</th>{canEdit && <th>Ações</th>}</tr></thead><tbody>
-        {visible.map(p=><tr key={p.id}><td><strong>{p.name}</strong><small>{p.sku || 'Sem código'}</small></td><td>{categories.find(c=>c.id===p.category_id)?.name || '—'}</td><td>{money(p.cost_price)}</td><td>{money(p.sale_price)}</td><td><span className={(stock[p.id] ?? 0) <= p.min_stock ? 'stock-low' : ''}>{stock[p.id] ?? 0}</span><small>Mínimo: {p.min_stock}</small></td><td><span className={`status-pill ${p.active ? 'is-active' : 'is-inactive'}`}>{p.active ? 'Ativo' : 'Inativo'}</span></td>{canEdit && <td><div className="table-actions"><button className="icon-button" onClick={()=>startEdit(p)} title="Editar"><Pencil size={16}/></button><button className="icon-button" onClick={()=>void toggleActive(p)} title={p.active ? 'Desativar' : 'Reativar'}><Power size={16}/></button></div></td>}</tr>)}
+        {visible.map(p=><tr key={p.id}><td><strong>{catalogProductTitle(p.name, p.sku)}</strong><small>{catalogProductSubtitle(p.sku) || p.sku || 'Sem código'}</small></td><td>{categories.find(c=>c.id===p.category_id)?.name || '—'}</td><td>{money(p.cost_price)}</td><td>{money(p.sale_price)}</td><td><span className={(stock[p.id] ?? 0) <= p.min_stock ? 'stock-low' : ''}>{stock[p.id] ?? 0}</span><small>Mínimo: {p.min_stock}</small></td><td><span className={`status-pill ${p.active ? 'is-active' : 'is-inactive'}`}>{p.active ? 'Ativo' : 'Inativo'}</span></td>{canEdit && <td><div className="table-actions"><button className="icon-button" onClick={()=>startEdit(p)} title="Editar"><Pencil size={16}/></button><button className="icon-button" onClick={()=>void toggleActive(p)} title={p.active ? 'Desativar' : 'Reativar'}><Power size={16}/></button></div></td>}</tr>)}
       </tbody></table></div>}
     </section>
   </>
