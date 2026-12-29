@@ -7,12 +7,12 @@ import { catalogProductTitle, catalogProductSubtitle } from './catalogDetails'
 type Category = { id: string; name: string }
 type Product = {
   id: string; sku: string | null; name: string; category_id: string | null
-  sale_price: number; cost_price: number; min_stock: number; active: boolean; created_at: string
+  sale_price: number; cost_price: number; min_stock: number; active: boolean; stock_control: boolean; created_at: string
 }
 type ProductStock = { id: string | null; stock: number | null; low_stock: boolean | null }
 
 const money = (value: number) => Number(value || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
-const emptyForm = { sku: '', name: '', category_id: '', sale_price: '', cost_price: '0', min_stock: '0' }
+const emptyForm = { sku: '', name: '', category_id: '', sale_price: '', cost_price: '0', min_stock: '0', stock_control: false }
 
 export default function ProductsPage() {
   const { role } = useAuth()
@@ -62,7 +62,7 @@ export default function ProductsPage() {
   function startNew() { setEditing(null); setForm(emptyForm); setShowForm(true); setError(''); setNotice('') }
   function startEdit(p: Product) {
     setEditing(p.id)
-    setForm({ sku: p.sku ?? '', name: p.name, category_id: p.category_id ?? '', sale_price: String(p.sale_price), cost_price: String(p.cost_price), min_stock: String(p.min_stock) })
+    setForm({ sku: p.sku ?? '', name: p.name, category_id: p.category_id ?? '', sale_price: String(p.sale_price), cost_price: String(p.cost_price), min_stock: String(p.min_stock), stock_control: p.stock_control ?? false })
     setShowForm(true); setError(''); setNotice('')
   }
   async function save(e: React.FormEvent) {
@@ -75,7 +75,7 @@ export default function ProductsPage() {
       setError('Confira nome, preços e estoque mínimo. Os preços não podem ser negativos e o estoque mínimo deve ser inteiro.'); return
     }
     setSaving(true); setError(''); setNotice('')
-    const payload = { sku: form.sku.trim() || null, name: form.name.trim(), category_id: form.category_id || null, sale_price: sale, cost_price: cost, min_stock: minimum }
+    const payload = { sku: form.sku.trim() || null, name: form.name.trim(), category_id: form.category_id || null, sale_price: sale, cost_price: cost, min_stock: minimum, stock_control: form.stock_control }
     const result = editing
       ? await supabase.from('products').update(payload).eq('id', editing)
       : await supabase.from('products').insert({ ...payload, active: true })
@@ -113,12 +113,13 @@ export default function ProductsPage() {
           <label>Preço de custo (R$) *<input inputMode="decimal" value={form.cost_price} onChange={e=>setForm({...form,cost_price:e.target.value})} required/></label>
           <label>Preço de venda (R$) *<input inputMode="decimal" value={form.sale_price} onChange={e=>setForm({...form,sale_price:e.target.value})} required/></label>
           <label>Estoque mínimo (unidades) *<input type="number" min="0" step="1" value={form.min_stock} onChange={e=>setForm({...form,min_stock:e.target.value})} required/></label>
+          <label><input type="checkbox" checked={form.stock_control} onChange={e=>setForm({...form,stock_control:e.target.checked})}/> Controlar saldo físico e bloquear venda sem estoque</label>
         </div>
         <div className="form-actions"><button type="button" className="secondary-button" onClick={()=>setShowForm(false)}>Cancelar</button><button className="primary-button" disabled={saving}>{saving ? 'Salvando…' : 'Salvar produto'}</button></div>
       </form>}
       {loading ? <div className="table-empty">Carregando produtos…</div> : visible.length === 0 ? <div className="table-empty"><Package size={26}/><strong>Nenhum produto encontrado</strong><span>Altere os filtros ou cadastre um produto.</span></div> :
-      <div className="table-wrap"><table className="data-table"><thead><tr><th>Produto</th><th>Categoria</th><th>Preço custo</th><th>Preço venda</th><th>Estoque</th><th>Status</th>{canEdit && <th>Ações</th>}</tr></thead><tbody>
-        {visible.map(p=><tr key={p.id}><td><strong>{catalogProductTitle(p.name, p.sku)}</strong><small>{catalogProductSubtitle(p.sku) || p.sku || 'Sem código'}</small></td><td>{categories.find(c=>c.id===p.category_id)?.name || '—'}</td><td>{money(p.cost_price)}</td><td>{money(p.sale_price)}</td><td><span className={(stock[p.id] ?? 0) <= p.min_stock ? 'stock-low' : ''}>{stock[p.id] ?? 0}</span><small>Mínimo: {p.min_stock}</small></td><td><span className={`status-pill ${p.active ? 'is-active' : 'is-inactive'}`}>{p.active ? 'Ativo' : 'Inativo'}</span></td>{canEdit && <td><div className="table-actions"><button className="icon-button" onClick={()=>startEdit(p)} title="Editar"><Pencil size={16}/></button><button className="icon-button" onClick={()=>void toggleActive(p)} title={p.active ? 'Desativar' : 'Reativar'}><Power size={16}/></button></div></td>}</tr>)}
+      <div className="table-wrap"><table className="data-table"><thead><tr><th>Produto</th><th>Categoria</th><th>Preço custo</th><th>Preço venda</th><th>Estoque</th><th>Controle</th><th>Status</th>{canEdit && <th>Ações</th>}</tr></thead><tbody>
+        {visible.map(p=><tr key={p.id}><td><strong>{catalogProductTitle(p.name, p.sku)}</strong><small>{catalogProductSubtitle(p.sku) || p.sku || 'Sem código'}</small></td><td>{categories.find(c=>c.id===p.category_id)?.name || '—'}</td><td>{money(p.cost_price)}</td><td>{money(p.sale_price)}</td><td><span className={(stock[p.id] ?? 0) <= p.min_stock ? 'stock-low' : ''}>{stock[p.id] ?? 0}</span><small>Mínimo: {p.min_stock}</small></td><td><span className={`status-pill ${p.stock_control ? 'is-active' : 'is-inactive'}`}>{p.stock_control ? 'Controlado' : 'Conferência manual'}</span></td><td><span className={`status-pill ${p.active ? 'is-active' : 'is-inactive'}`}>{p.active ? 'Ativo' : 'Inativo'}</span></td>{canEdit && <td><div className="table-actions"><button className="icon-button" onClick={()=>startEdit(p)} title="Editar"><Pencil size={16}/></button><button className="icon-button" onClick={()=>void toggleActive(p)} title={p.active ? 'Desativar' : 'Reativar'}><Power size={16}/></button></div></td>}</tr>)}
       </tbody></table></div>}
     </section>
   </>
