@@ -1,0 +1,4 @@
+# O catálogo é público e somente leitura. A função valida a origem CORS e
+# usa a service role exclusivamente no servidor para consultar o banco.
+[functions.delivery-catalog]
+verify_jwt = false
