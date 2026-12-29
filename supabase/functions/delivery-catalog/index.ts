@@ -15,25 +15,20 @@ function json(body: unknown, status = 200, extraHeaders: Record<string, string> 
     headers: {
       ...corsHeaders,
       'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'public, max-age=60, s-maxage=60',
+      'Cache-Control': 'public, max-age=30, s-maxage=30',
       ...extraHeaders,
     },
   });
 }
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { status: 204, headers: corsHeaders });
-  }
-
-  if (req.method !== 'GET') {
-    return json({ error: 'Método não permitido.' }, 405, { Allow: 'GET, OPTIONS' });
-  }
-
   const origin = req.headers.get('origin');
   if (origin && origin !== ALLOWED_ORIGIN) {
     return json({ error: 'Origem não permitida.' }, 403);
   }
+
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders });
+  if (req.method !== 'GET') return json({ error: 'Método não permitido.' }, 405, { Allow: 'GET, OPTIONS' });
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL');
   const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
@@ -46,10 +41,10 @@ Deno.serve(async (req) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  // A Gestão é a fonte oficial: produtos inativos nunca são publicados.
+  // Produtos inativos não são publicados no catálogo do Delivery.
   const { data: products, error: productsError } = await db
     .from('products')
-    .select('id, sku, name, sale_price, active, category_id')
+    .select('id, sku, name, sale_price, active, category_id, stock_control')
     .eq('active', true)
     .not('sku', 'is', null)
     .order('name', { ascending: true });
@@ -70,7 +65,7 @@ Deno.serve(async (req) => {
     .select('id, stock')
     .in('id', productIds);
 
-  // Falhar fechado: sem leitura confiável do estoque, não anunciar disponibilidade incorreta.
+  // Falhar fechado: uma falha de leitura não deve anunciar disponibilidade falsa.
   if (stockError) {
     console.error('[delivery-catalog] Erro ao consultar estoque:', stockError.message);
     return json({ error: 'Não foi possível consultar a disponibilidade dos produtos.' }, 500);
@@ -94,18 +89,23 @@ Deno.serve(async (req) => {
     .map((product) => {
       const stock = stockByProductId.get(product.id) ?? 0;
       const price = Number(product.sale_price);
-      const available = Number.isFinite(stock) && stock > 0 && Number.isFinite(price) && price > 0;
+      const validPrice = Number.isFinite(price) && price > 0;
+      const stockControl = product.stock_control === true;
+      const inStock = Number.isFinite(stock) && stock > 0;
+      const available = validPrice && (!stockControl || inStock);
 
       return {
-        // O site usa o SKU como identificador local (p001, p002...).
         id: product.sku!.trim(),
         sku: product.sku!.trim(),
         name: product.name,
         price: Number.isFinite(price) ? price : null,
         category: categoryById.get(product.category_id) ?? 'Outros',
-        // O frontend atual usa active() para impedir a inclusão no carrinho.
+        // Compatibilidade com o frontend existente: indisponível não entra no carrinho.
         active: available,
         available,
+        stock_control: stockControl,
+        stock_status: stockControl ? (inStock ? 'available' : 'out_of_stock') : 'manual_check',
+        requires_stock_confirmation: !stockControl,
       };
     });
 
