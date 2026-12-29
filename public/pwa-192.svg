@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#111827"/><path d="M256 76 292 180 402 180 313 245 347 350 256 285 165 350 199 245 110 180 220 180Z" fill="#f59e0b"/><text x="256" y="430" font-family="Arial" font-size="46" text-anchor="middle" fill="#fff">ASI</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#14251f"/>
+  <circle cx="256" cy="230" r="166" fill="none" stroke="#d9a82e" stroke-width="14"/>
+  <path d="M220 91h72v62l22 31v166q0 18-18 18h-80q-18 0-18-18V184l22-31z" fill="#f4f1e8"/>
+  <path d="M220 91h72v42h-72z" fill="#d9a82e"/>
+  <path d="M198 224h116v91H198z" fill="#1b4938"/>
+  <text x="256" y="286" font-family="Arial,sans-serif" font-size="55" font-weight="700" text-anchor="middle" fill="#f4f1e8">ASI</text>
+  <path d="M151 425h210" stroke="#d9a82e" stroke-width="12" stroke-linecap="round"/>
+</svg>
