@@ -111,6 +111,8 @@ export interface Database {
           number: number
           status: string
           payment_method: string
+          payment_brand: string | null
+          payment_brand: string | null
           total: number
           created_by: string | null
           created_at: string
@@ -131,6 +133,7 @@ export interface Database {
         Update: {
           status?: string
           payment_method?: string
+          payment_brand?: string | null
           total?: number
           cancelled_by?: string | null
           cancelled_at?: string | null
