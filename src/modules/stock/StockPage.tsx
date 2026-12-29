@@ -65,17 +65,17 @@ export default function StockPage() {
     if (!supabase || !canEdit) return
     const amount = Number(quantity.replace(',', '.'))
     if (!productId || !Number.isFinite(amount) || (kind === 'ajuste' ? amount < 0 : amount <= 0) || !Number.isInteger(amount)) { setError(kind === 'ajuste' ? 'Informe uma quantidade física inteira igual ou maior que zero.' : 'Escolha um produto e informe uma quantidade inteira maior que zero.'); return }
-    const current = Number(balances.find(b => b.id === productId)?.stock ?? 0)
-    if (kind === 'saida' && amount > current) { setError(`Estoque insuficiente. Saldo atual: ${moneyQty(current)}.`); return }
-    if (kind === 'ajuste' && amount < 0) { setError('Informe a quantidade final como número positivo.'); return }
-    const delta = kind === 'entrada' ? amount : kind === 'saida' ? -amount : amount - current
-    if (delta === 0) { setError('A quantidade informada já corresponde ao saldo atual.'); return }
-    if (current + delta < 0) { setError('O ajuste não pode deixar o estoque negativo.'); return }
+    const movementType = kind === 'saida' ? 'perda' : kind
     setSaving(true); setError(''); setNotice('')
-    const result = await supabase.from('stock_movements').insert({ product_id: productId, movement_type: kind === 'saida' ? 'perda' : kind, quantity: delta, note: note.trim() || (kind === 'entrada' ? 'Entrada manual de estoque' : kind === 'saida' ? 'Saída manual de estoque' : 'Ajuste de inventário') })
+    const { data, error: movementError } = await supabase.rpc('register_stock_movement', {
+      p_product_id: productId,
+      p_movement_type: movementType,
+      p_quantity: amount,
+      p_note: note.trim() || null
+    })
     setSaving(false)
-    if (result.error) { setError(`Não foi possível registrar a movimentação: ${result.error.message}`); return }
-    setNotice(kind === 'entrada' ? 'Entrada registrada.' : kind === 'saida' ? 'Saída registrada.' : 'Ajuste de inventário registrado.')
+    if (movementError) { setError(`Não foi possível registrar a movimentação: ${movementError.message}`); return }
+    setNotice((kind === 'entrada' ? 'Entrada registrada.' : kind === 'saida' ? 'Saída / perda registrada.' : 'Ajuste de inventário registrado.') + ` Novo saldo: ${moneyQty(Number(data ?? 0))}.`)
     setQuantity('1'); setNote(''); await load()
   }
 
