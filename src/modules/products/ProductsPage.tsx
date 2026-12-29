@@ -113,7 +113,7 @@ export default function ProductsPage() {
           <label>Preço de custo (R$) *<input inputMode="decimal" value={form.cost_price} onChange={e=>setForm({...form,cost_price:e.target.value})} required/></label>
           <label>Preço de venda (R$) *<input inputMode="decimal" value={form.sale_price} onChange={e=>setForm({...form,sale_price:e.target.value})} required/></label>
           <label>Estoque mínimo (unidades) *<input type="number" min="0" step="1" value={form.min_stock} onChange={e=>setForm({...form,min_stock:e.target.value})} required/></label>
-          <label><input type="checkbox" checked={form.stock_control} onChange={e=>setForm({...form,stock_control:e.target.checked})}/> Controlar saldo físico e bloquear venda sem estoque</label>
+          <div><label><input type="checkbox" checked={form.stock_control} onChange={e=>setForm({...form,stock_control:e.target.checked})}/> Controlar saldo físico e bloquear venda sem estoque</label><small className="form-hint">Ative somente depois de registrar a contagem física inicial na tela Estoque.</small></div>
         </div>
         <div className="form-actions"><button type="button" className="secondary-button" onClick={()=>setShowForm(false)}>Cancelar</button><button className="primary-button" disabled={saving}>{saving ? 'Salvando…' : 'Salvar produto'}</button></div>
       </form>}
