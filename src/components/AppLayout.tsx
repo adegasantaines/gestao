@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { LayoutDashboard, ShoppingCart, Package, Boxes, Truck, Bike, Wallet, ChartNoAxesCombined, Users, Settings, LogOut, Wifi, WifiOff, Sun, Moon } from 'lucide-react'
 import { useAuth } from '../auth/AuthProvider'
 import { supabase } from '../lib/supabase'
@@ -20,6 +20,7 @@ const links = [
 
 export function AppLayout() {
   const { role, session } = useAuth()
+  const location = useLocation()
   const online = useOnlineStatus()
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     try { return localStorage.getItem('asi-theme') === 'dark' ? 'dark' : 'light' }
@@ -59,7 +60,7 @@ export function AppLayout() {
         </div>
       </header>
       {!online && <div className="offline-banner">Você está offline. Consultas locais podem estar indisponíveis e vendas ficam bloqueadas até a conexão voltar.</div>}
-      <section className="page-content"><Outlet/></section>
+      <section className="page-content" key={location.pathname}><div className="route-enter"><Outlet/></div></section>
     </main>
   </div>
 }
