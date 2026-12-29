@@ -372,3 +372,24 @@ body { font-size: 14px; line-height: 1.55; }
   .sidebar nav a { font-size: 10px; }
   .data-table td { font-size: 12px; }
 }
+
+
+/* Microinterações e transições suaves — Gestão Adega Santa Inês */
+:root{scroll-behavior:smooth}
+.route-enter{animation:asi-route-in .24s cubic-bezier(.2,.75,.25,1) both}
+@keyframes asi-route-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.sidebar nav a{transition:background .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease}
+.sidebar nav a:hover{transform:translateX(3px)}
+button,.primary-button,.secondary-button,.icon-button,.topbar-delivery,.theme-toggle,.top-logout{transition:transform .14s ease,box-shadow .18s ease,background-color .18s ease,border-color .18s ease,opacity .18s ease}
+button:not(:disabled):active,.primary-button:not(:disabled):active,.secondary-button:not(:disabled):active{transform:scale(.975)}
+button:disabled{cursor:not-allowed;opacity:.58}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #e9b12b!important;outline-offset:3px}
+.panel,.metric-card,.product-row,.data-table tbody tr{transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease}
+.panel:hover,.metric-card:hover{border-color:color-mix(in srgb,#e9b12b 28%,transparent)}
+.data-table tbody tr:hover{background:color-mix(in srgb,#e9b12b 5%,transparent)}
+.theme-toggle{position:relative;overflow:hidden}
+.theme-toggle:active{transform:scale(.96)}
+.primary-button:not(:disabled):hover,.topbar-delivery:hover{box-shadow:0 7px 18px #b77d1b26}
+.form-error,.success-message,.notice,.offline-banner{animation:asi-feedback-in .22s ease both}
+@keyframes asi-feedback-in{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
