@@ -146,6 +146,12 @@ export interface Database {
         Update: { quantity?: number; unit_cost?: number; previous_unit_cost?: number; update_product_cost?: boolean }
         Relationships: []
       }
+      store_settings: {
+        Row: { id: number; store_name: string; document: string; phone: string; email: string; address: string; city: string; state: string; postal_code: string; updated_at: string }
+        Insert: { id?: number; store_name?: string; document?: string; phone?: string; email?: string; address?: string; city?: string; state?: string; postal_code?: string; updated_at?: string }
+        Update: { store_name?: string; document?: string; phone?: string; email?: string; address?: string; city?: string; state?: string; postal_code?: string; updated_at?: string }
+        Relationships: []
+      }
       stock_movements: {
         Row: {
           id: string
