@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Search, Plus, Pencil, Power, RefreshCw, Package, Bike, ImagePlus, X, Sparkles, UploadCloud } from 'lucide-react'
+import { Search, Plus, Pencil, Power, RefreshCw, Package, ImagePlus, X, Sparkles, UploadCloud } from 'lucide-react'
 import { useAuth } from '../../auth/AuthProvider'
 import { supabase } from '../../lib/supabase'
 import { catalogProductTitle, catalogProductSubtitle } from './catalogDetails'
@@ -51,8 +51,6 @@ export default function ProductsPage() {
   const [editing, setEditing] = useState<string | null>(null)
   const [form, setForm] = useState(emptyForm)
   const [showForm, setShowForm] = useState(false)
-  const [deliveryEnabled, setDeliveryEnabled] = useState(true)
-  const [deliverySaving, setDeliverySaving] = useState(false)
   const [skuTouched, setSkuTouched] = useState(false)
 
   const load = useCallback(async () => {
@@ -61,14 +59,12 @@ export default function ProductsPage() {
     const [p, c, s, settings] = await Promise.all([
       supabase.from('products').select('*').order('name'),
       supabase.from('categories').select('*').order('name'),
-      supabase.from('product_stock').select('id, stock, low_stock'),
-      supabase.from('store_settings').select('delivery_enabled').eq('id', 1).maybeSingle()
+      supabase.from('product_stock').select('id, stock, low_stock')
     ])
-    if (p.error || c.error || s.error || settings.error) setError(p.error?.message || c.error?.message || s.error?.message || settings.error?.message || 'Não foi possível carregar os dados.')
+    if (p.error || c.error || s.error) setError(p.error?.message || c.error?.message || s.error?.message || 'Não foi possível carregar os dados.')
     else {
       setProducts((p.data ?? []) as Product[])
       setCategories((c.data ?? []) as Category[])
-      setDeliveryEnabled(settings.data?.delivery_enabled ?? true)
       const next: Record<string, number> = {}
       ;((s.data ?? []) as ProductStock[]).forEach(row => { if (row.id) next[row.id] = Number(row.stock ?? 0) })
       setStock(next)
@@ -118,16 +114,6 @@ export default function ProductsPage() {
     }
     setUploading(false)
   }
-  async function toggleDelivery() {
-    if (!supabase || !isAdmin || deliverySaving) return
-    const next = !deliveryEnabled
-    if (!window.confirm(next ? 'Ligar o Delivery e voltar a receber pedidos pelo site?' : 'Desligar o Delivery? O catálogo ficará indisponível e novos pedidos não poderão ser enviados.')) return
-    setDeliverySaving(true); setError(''); setNotice('')
-    const { error: updateError } = await supabase.from('store_settings').upsert({ id: 1, delivery_enabled: next }, { onConflict: 'id' })
-    setDeliverySaving(false)
-    if (updateError) setError(updateError.message)
-    else { setDeliveryEnabled(next); setNotice(next ? 'Delivery ligado.' : 'Delivery desligado.'); }
-  }
   async function save(e: React.FormEvent) {
     e.preventDefault()
     if (!supabase || !canEdit) return
@@ -156,12 +142,7 @@ export default function ProductsPage() {
   return <>
     <div className="page-heading">
       <div><span className="eyebrow">CADASTRO E CATÁLOGO ONLINE</span><h1>Produtos</h1><p>Cadastre produtos uma única vez e controle se aparecem no Delivery.</p></div>
-      <div className="product-heading-actions">
-        {isAdmin && <button className={`delivery-master-toggle ${deliveryEnabled ? 'is-on' : 'is-off'}`} onClick={() => void toggleDelivery()} disabled={deliverySaving}>
-          {deliveryEnabled ? <Bike size={17}/> : <Bike size={17}/>} {deliverySaving ? 'Atualizando…' : deliveryEnabled ? 'Delivery ligado' : 'Delivery desligado'}
-        </button>}
-        {canEdit && <button className="primary-button action-button" onClick={startNew}><Plus size={17}/> Novo produto</button>}
-      </div>
+      {canEdit && <button className="primary-button action-button" onClick={startNew}><Plus size={17}/> Novo produto</button>}
     </div>
     {error && <div className="form-error page-alert">{error}</div>}
     {notice && <div className="success-message page-alert">{notice}</div>}
