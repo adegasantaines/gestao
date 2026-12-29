@@ -39,7 +39,7 @@ export default function StockPage() {
     if (failure) setError(failure.message)
     else {
       const loadedProducts = (p.data ?? []) as Product[]
-      const stockById = new Map<string, number>((s.data ?? []).map(row => [String(row.id), Number(row.stock ?? 0)]))
+      const stockById = new Map<string, number>((s.data ?? []).map(row => [String(row.id), Number(row.stock ?? 0)] as const))
       setProducts(loadedProducts)
       setBalances(loadedProducts.map(product => { const balance = stockById.get(product.id) ?? 0; return { id: product.id, sku: product.sku, name: product.name, stock: balance, min_stock: product.min_stock, stock_control: product.stock_control, low_stock: balance > 0 && balance <= product.min_stock, active: product.active } }))
       setMovements((m.data ?? []) as Movement[])
