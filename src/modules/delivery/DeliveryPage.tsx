@@ -1,6 +1,73 @@
+import { useCallback, useEffect, useState } from 'react'
+import { supabase } from '../../lib/supabase'
+import { useAuth } from '../../auth/AuthProvider'
+
+type Order = {
+  id: string; customer_name: string; customer_phone: string
+  fulfillment_type: 'entrega' | 'retirada'; status: string
+  payment_method: string; payment_status: string
+  subtotal: number; delivery_fee: number; total: number
+  address_snapshot: { street?: string; number?: string; district?: string; city?: string; cep?: string; extra?: string } | null
+  notes: string | null; sale_id: string | null; created_at: string
+  items: Array<{ id: string; product_name_snapshot: string; quantity: number; unit_price: number; line_total: number }>
+}
+const money = (v: number) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+const dateTime = (v: string) => new Date(v).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+const labels: Record<string,string> = { recebido:'Aguardando conferência',aceito:'Aceito',em_preparacao:'Em preparação',saiu_entrega:'Saiu para entrega',pronto_retirada:'Pronto para retirada',concluido:'Concluído',rejeitado:'Rejeitado',cancelado:'Cancelado' }
+
 export default function DeliveryPage() {
+  const { role } = useAuth()
+  const [orders,setOrders] = useState<Order[]>([])
+  const [filter,setFilter] = useState('ativos')
+  const [loading,setLoading] = useState(true)
+  const [busy,setBusy] = useState<string|null>(null)
+  const [error,setError] = useState('')
+  const [notice,setNotice] = useState('')
+  const load = useCallback(async () => {
+    const db = supabase as any
+    if (!db) { setError('Supabase não configurado.'); setLoading(false); return }
+    setLoading(true); setError('')
+    const {data,error:err} = await db.from('delivery_orders')
+      .select('*,delivery_order_items(id,product_name_snapshot,quantity,unit_price,line_total)')
+      .order('created_at',{ascending:false}).limit(100)
+    if (err) setError('Falha ao carregar pedidos: '+err.message)
+    else setOrders((data||[]).map((o:any)=>({...o,items:o.delivery_order_items||[]})))
+    setLoading(false)
+  },[])
+  useEffect(()=>{void load()},[load])
+  async function action(order:Order,command:string,reason?:string) {
+    const db=supabase as any
+    if(!db)return
+    setBusy(order.id);setError('');setNotice('')
+    const {data,error:err}=await db.rpc('manage_delivery_order',{p_order_id:order.id,p_action:command,p_reason:reason||null})
+    setBusy(null)
+    if(err){setError(err.message||'Não foi possível atualizar o pedido.');return}
+    setNotice(command==='complete'&&data?.sale_id?'Pedido concluído e venda registrada. Estoque atualizado conforme o controle dos produtos.':'Pedido atualizado: '+(labels[data?.status]||data?.status||'OK'))
+    await load()
+  }
+  const canOperate=role==='admin'||role==='caixa'
+  const visible=orders.filter(o=>filter==='todos'?true:filter==='ativos'?!['concluido','rejeitado','cancelado'].includes(o.status):o.status===filter)
   return <>
-    <div className="page-heading"><div><span className="eyebrow">MÓDULO</span><h1>Delivery</h1><p>Estrutura inicial criada. Funcionalidades serão implementadas em etapas.</p></div></div>
-  <section className="panel module-placeholder"><h2>Delivery — em preparação</h2><p>Este módulo ainda não executa operações nem grava dados.</p></section>
+    <div className="page-heading"><div><span className="eyebrow">OPERAÇÃO</span><h1>Pedidos do Delivery</h1><p>Pedidos do site registrados no Supabase. Confira a disponibilidade antes de aceitar.</p></div><button className="secondary-button" onClick={()=>void load()} disabled={loading}>↻ Atualizar</button></div>
+    <div className="delivery-summary"><div><strong>{orders.filter(o=>o.status==='recebido').length}</strong><span>Aguardando</span></div><div><strong>{orders.filter(o=>['aceito','em_preparacao','saiu_entrega','pronto_retirada'].includes(o.status)).length}</strong><span>Em andamento</span></div><div><strong>{orders.filter(o=>o.status==='concluido').length}</strong><span>Concluídos</span></div></div>
+    <div className="toolbar"><select value={filter} onChange={e=>setFilter(e.target.value)} aria-label="Filtrar pedidos"><option value="ativos">Pedidos em aberto</option><option value="recebido">Aguardando conferência</option><option value="aceito">Aceitos</option><option value="em_preparacao">Em preparação</option><option value="saiu_entrega">Saiu para entrega</option><option value="pronto_retirada">Prontos para retirada</option><option value="concluido">Concluídos</option><option value="todos">Todos</option></select></div>
+    {error&&<div className="form-error page-alert">{error}</div>}{notice&&<div className="success-message page-alert">{notice}</div>}
+    {loading?<div className="empty-state"><strong>Carregando pedidos…</strong></div>:visible.length===0?<div className="panel empty-state"><strong>Nenhum pedido nesta lista</strong><span>Os pedidos enviados pelo site aparecerão aqui.</span></div>:
+    <div className="delivery-order-list">{visible.map(o=><article className="panel delivery-order" key={o.id}>
+      <div className="delivery-order-head"><div><span className="eyebrow">{dateTime(o.created_at)} · {o.fulfillment_type==='entrega'?'ENTREGA':'RETIRADA'}</span><h2>{o.customer_name}</h2><p>{o.customer_phone}</p></div><span className={'status-pill '+(o.status==='recebido'?'warning':o.status==='concluido'?'success':'is-active')}>{labels[o.status]||o.status}</span></div>
+      <div className="delivery-order-items">{o.items.map(i=><div className="delivery-order-item" key={i.id}><span>{i.quantity}× {i.product_name_snapshot}</span><strong>{money(Number(i.line_total??i.quantity*i.unit_price))}</strong></div>)}</div>
+      <div className="delivery-order-total"><span>Subtotal {money(Number(o.subtotal))} · Entrega {money(Number(o.delivery_fee))}</span><strong>{money(Number(o.total))}</strong></div>
+      {o.address_snapshot&&<p className="delivery-address">{[o.address_snapshot.street,o.address_snapshot.number,o.address_snapshot.district,o.address_snapshot.city,o.address_snapshot.cep].filter(Boolean).join(', ')} {o.address_snapshot.extra?'· '+o.address_snapshot.extra:''}</p>}
+      {o.notes&&<p className="delivery-notes">Observações: {o.notes}</p>}
+      <p className="delivery-payment">Pagamento: {o.payment_method} · {o.payment_status==='pendente'?'Pendente de confirmação':o.payment_status}</p>
+      {o.sale_id&&<p className="delivery-payment">Venda vinculada: {o.sale_id}</p>}
+      {canOperate&&<div className="delivery-actions">
+        {o.status==='recebido'&&<><button className="primary-button" disabled={busy===o.id} onClick={()=>void action(o,'accept')}>Conferi disponibilidade — aceitar</button><button className="secondary-button danger-action" disabled={busy===o.id} onClick={()=>{const reason=window.prompt('Motivo da rejeição:');if(reason?.trim())void action(o,'reject',reason)}}>Rejeitar</button></>}
+        {o.status==='aceito'&&<button className="primary-button" disabled={busy===o.id} onClick={()=>void action(o,'preparing')}>Iniciar preparação</button>}
+        {o.status==='em_preparacao'&&o.fulfillment_type==='entrega'&&<button className="primary-button" disabled={busy===o.id} onClick={()=>void action(o,'out_for_delivery')}>Saiu para entrega</button>}
+        {o.status==='em_preparacao'&&o.fulfillment_type==='retirada'&&<button className="primary-button" disabled={busy===o.id} onClick={()=>void action(o,'ready_for_pickup')}>Pronto para retirada</button>}
+        {['saiu_entrega','pronto_retirada'].includes(o.status)&&<button className="primary-button" disabled={busy===o.id} onClick={()=>void action(o,'complete')}>Concluir e registrar venda</button>}
+      </div>}
+    </article>)}</div>}
   </>
 }
