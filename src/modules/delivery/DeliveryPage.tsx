@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Bike } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../auth/AuthProvider'
 
@@ -23,10 +24,15 @@ export default function DeliveryPage() {
   const [busy,setBusy] = useState<string|null>(null)
   const [error,setError] = useState('')
   const [notice,setNotice] = useState('')
+  const [deliveryEnabled,setDeliveryEnabled] = useState(true)
+  const [deliverySaving,setDeliverySaving] = useState(false)
   const load = useCallback(async () => {
     const db = supabase as any
     if (!db) { setError('Supabase não configurado.'); setLoading(false); return }
     setLoading(true); setError('')
+    const {data:settings,error:settingsErr} = await db.from('store_settings').select('delivery_enabled').eq('id',1).maybeSingle()
+    if(settingsErr) setError('Falha ao carregar configuração do Delivery: '+settingsErr.message)
+    else setDeliveryEnabled(settings?.delivery_enabled ?? true)
     const {data,error:err} = await db.from('delivery_orders')
       .select('*,delivery_order_items(id,product_name_snapshot,quantity,unit_price,line_total)')
       .order('created_at',{ascending:false}).limit(100)
@@ -35,6 +41,17 @@ export default function DeliveryPage() {
     setLoading(false)
   },[])
   useEffect(()=>{void load()},[load])
+  async function toggleDelivery() {
+    const db=supabase as any
+    if(!db||role!=='admin'||deliverySaving)return
+    const next=!deliveryEnabled
+    if(!window.confirm(next?'Ligar o Delivery e voltar a receber pedidos pelo site?':'Desligar o Delivery? O catálogo ficará indisponível e novos pedidos não poderão ser enviados.'))return
+    setDeliverySaving(true);setError('');setNotice('')
+    const {error:err}=await db.from('store_settings').upsert({id:1,delivery_enabled:next},{onConflict:'id'})
+    setDeliverySaving(false)
+    if(err)setError('Não foi possível alterar o Delivery: '+err.message)
+    else{setDeliveryEnabled(next);setNotice(next?'Delivery ligado.':'Delivery desligado. O site não aceitará novos pedidos.');}
+  }
   async function action(order:Order,command:string,reason?:string) {
     const db=supabase as any
     if(!db)return
@@ -49,7 +66,7 @@ export default function DeliveryPage() {
   const canPay=role==='admin'||role==='caixa'||role==='financeiro'
   const visible=orders.filter(o=>filter==='todos'?true:filter==='ativos'?!['concluido','rejeitado','cancelado'].includes(o.status):o.status===filter)
   return <>
-    <div className="page-heading"><div><span className="eyebrow">OPERAÇÃO</span><h1>Pedidos do Delivery</h1><p>Pedidos do site registrados no Supabase. Confira a disponibilidade antes de aceitar.</p><div className="form-warning page-alert">Operação supervisionada: confira fisicamente os produtos antes de aceitar. O controle automático de estoque ainda não está ativado para os produtos cadastrados. Confirme o pagamento somente depois de recebê-lo.</div></div><button className="secondary-button" onClick={()=>void load()} disabled={loading}>↻ Atualizar</button></div>
+    <div className="page-heading"><div><span className="eyebrow">OPERAÇÃO</span><h1>Pedidos do Delivery</h1><p>Pedidos do site registrados no Supabase. Confira a disponibilidade antes de aceitar.</p><div className="form-warning page-alert">Operação supervisionada: confira fisicamente os produtos antes de aceitar. O controle automático de estoque ainda não está ativado para os produtos cadastrados. Confirme o pagamento somente depois de recebê-lo.</div></div><div className="product-heading-actions">{role==='admin'&&<button className={`delivery-master-toggle ${deliveryEnabled?'is-on':'is-off'}`} onClick={()=>void toggleDelivery()} disabled={deliverySaving}><Bike size={17}/>{deliverySaving?'Atualizando…':deliveryEnabled?'Delivery ligado':'Delivery desligado'}</button>}<button className="secondary-button" onClick={()=>void load()} disabled={loading}>↻ Atualizar</button></div></div>
     <div className="delivery-summary"><div><strong>{orders.filter(o=>o.status==='recebido').length}</strong><span>Aguardando</span></div><div><strong>{orders.filter(o=>['aceito','em_preparacao','saiu_entrega','pronto_retirada'].includes(o.status)).length}</strong><span>Em andamento</span></div><div><strong>{orders.filter(o=>o.status==='concluido').length}</strong><span>Concluídos</span></div></div>
     <div className="toolbar"><select value={filter} onChange={e=>setFilter(e.target.value)} aria-label="Filtrar pedidos"><option value="ativos">Pedidos em aberto</option><option value="recebido">Aguardando conferência</option><option value="aceito">Aceitos</option><option value="em_preparacao">Em preparação</option><option value="saiu_entrega">Saiu para entrega</option><option value="pronto_retirada">Prontos para retirada</option><option value="concluido">Concluídos</option><option value="todos">Todos</option></select></div>
     {error&&<div className="form-error page-alert">{error}</div>}{notice&&<div className="success-message page-alert">{notice}</div>}
