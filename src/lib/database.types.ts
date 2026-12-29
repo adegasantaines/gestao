@@ -112,7 +112,6 @@ export interface Database {
           status: string
           payment_method: string
           payment_brand: string | null
-          payment_brand: string | null
           total: number
           created_by: string | null
           created_at: string
