@@ -64,7 +64,7 @@ export default function StockPage() {
     e.preventDefault()
     if (!supabase || !canEdit) return
     const amount = Number(quantity.replace(',', '.'))
-    if (!productId || !Number.isFinite(amount) || amount <= 0 || !Number.isInteger(amount)) { setError('Escolha um produto e informe uma quantidade inteira maior que zero.'); return }
+    if (!productId || !Number.isFinite(amount) || (kind === 'ajuste' ? amount < 0 : amount <= 0) || !Number.isInteger(amount)) { setError(kind === 'ajuste' ? 'Informe uma quantidade física inteira igual ou maior que zero.' : 'Escolha um produto e informe uma quantidade inteira maior que zero.'); return }
     const current = Number(balances.find(b => b.id === productId)?.stock ?? 0)
     if (kind === 'saida' && amount > current) { setError(`Estoque insuficiente. Saldo atual: ${moneyQty(current)}.`); return }
     if (kind === 'ajuste' && amount < 0) { setError('Informe a quantidade final como número positivo.'); return }
@@ -101,7 +101,7 @@ export default function StockPage() {
         {!canEdit ? <div className="form-warning">Seu perfil pode consultar o estoque, mas não registrar movimentações.</div> : <form onSubmit={register} className="editor-form" style={{ marginTop: 15 }}>
           <div className="form-grid"><label>Tipo de movimentação<select value={kind} onChange={e => setKind(e.target.value as typeof kind)}><option value="entrada">Entrada de mercadoria</option><option value="saida">Saída / perda / avaria</option><option value="ajuste">Ajuste de inventário</option></select></label>
           <label>Produto<select value={productId} onChange={e => setProductId(e.target.value)} required><option value="">Selecione um produto</option>{products.filter(p => p.active).map(p => <option key={p.id} value={p.id}>{catalogProductTitle(p.name, p.sku)}{p.sku ? ` · ${p.sku}` : ''}</option>)}</select></label>
-          <label>{kind === 'ajuste' ? 'Quantidade física contada' : 'Quantidade'}<input type="number" min="1" step="1" value={quantity} onChange={e => setQuantity(e.target.value)} required /></label>
+          <label>{kind === 'ajuste' ? 'Quantidade física contada' : 'Quantidade'}<input type="number" min={kind === 'ajuste' ? 0 : 1} step="1" value={quantity} onChange={e => setQuantity(e.target.value)} required /></label>
           <label>Observação (opcional)<input value={note} onChange={e => setNote(e.target.value)} placeholder="Ex.: compra, perda, avaria…" maxLength={240}/></label></div>
           {kind === 'ajuste' && productId && <p className="form-hint">Saldo atual: {moneyQty(Number(balances.find(b => b.id === productId)?.stock ?? 0))}. Informe a quantidade física final.</p>}
           <button className="primary-button action-button" disabled={saving || !productId}>{saving ? 'Salvando…' : kind === 'entrada' ? <><ArrowDownToLine size={16}/> Registrar entrada</> : kind === 'saida' ? <><ArrowUpFromLine size={16}/> Registrar saída</> : 'Salvar ajuste'}</button>
