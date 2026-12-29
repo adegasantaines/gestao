@@ -5,7 +5,7 @@ import { supabase } from '../../lib/supabase'
 import { catalogProductTitle, catalogProductSubtitle } from '../products/catalogDetails'
 
 type Product = { id: string; sku: string | null; name: string; min_stock: number; active: boolean; stock_control: boolean }
-type StockRow = { id: string; sku: string | null; name: string; stock: number; min_stock: number; low_stock: boolean; active: boolean }
+type StockRow = { id: string; sku: string | null; name: string; stock: number; min_stock: number; low_stock: boolean; active: boolean; stock_control: boolean }
 type Movement = { id: string; product_id: string; movement_type: string; quantity: number; note: string | null; created_at: string }
 const moneyQty = (n: number) => Number(n || 0).toLocaleString('pt-BR', { maximumFractionDigits: 3 })
 const dateTime = (s: string) => new Date(s).toLocaleString('pt-BR')
@@ -32,16 +32,16 @@ export default function StockPage() {
     setLoading(true); setError('')
     const [p, s, m] = await Promise.all([
       supabase.from('products').select('id,sku,name,min_stock,active,stock_control').order('name'),
-      supabase.from('product_stock').select('sku,stock'),
+      supabase.from('product_stock').select('id,stock'),
       supabase.from('stock_movements').select('id,product_id,movement_type,quantity,note,created_at').order('created_at', { ascending: false }).limit(30)
     ])
     const failure = p.error || s.error || m.error
     if (failure) setError(failure.message)
     else {
       const loadedProducts = (p.data ?? []) as Product[]
-      const stockBySku = new Map<string, number>((s.data ?? []).map(row => [String(row.sku ?? ''), Number(row.stock ?? 0)]))
+      const stockById = new Map<string, number>((s.data ?? []).map(row => [String(row.id), Number(row.stock ?? 0)]))
       setProducts(loadedProducts)
-      setBalances(loadedProducts.map(product => { const balance = stockBySku.get(product.sku ?? '') ?? 0; return { id: product.id, sku: product.sku, name: product.name, stock: balance, min_stock: product.min_stock, stock_control: product.stock_control, low_stock: balance > 0 && balance <= product.min_stock, active: product.active } }))
+      setBalances(loadedProducts.map(product => { const balance = stockById.get(product.id) ?? 0; return { id: product.id, sku: product.sku, name: product.name, stock: balance, min_stock: product.min_stock, stock_control: product.stock_control, low_stock: balance > 0 && balance <= product.min_stock, active: product.active } }))
       setMovements((m.data ?? []) as Movement[])
       if (!productId && p.data?.length) setProductId(p.data[0].id)
     }
@@ -72,7 +72,7 @@ export default function StockPage() {
     if (delta === 0) { setError('A quantidade informada já corresponde ao saldo atual.'); return }
     if (current + delta < 0) { setError('O ajuste não pode deixar o estoque negativo.'); return }
     setSaving(true); setError(''); setNotice('')
-    const result = await supabase.from('stock_movements').insert({ product_id: productId, movement_type: kind, quantity: delta, note: note.trim() || (kind === 'entrada' ? 'Entrada manual de estoque' : kind === 'saida' ? 'Saída manual de estoque' : 'Ajuste de inventário') })
+    const result = await supabase.from('stock_movements').insert({ product_id: productId, movement_type: kind === 'saida' ? 'perda' : kind, quantity: delta, note: note.trim() || (kind === 'entrada' ? 'Entrada manual de estoque' : kind === 'saida' ? 'Saída manual de estoque' : 'Ajuste de inventário') })
     setSaving(false)
     if (result.error) { setError(`Não foi possível registrar a movimentação: ${result.error.message}`); return }
     setNotice(kind === 'entrada' ? 'Entrada registrada.' : kind === 'saida' ? 'Saída registrada.' : 'Ajuste de inventário registrado.')
@@ -93,7 +93,7 @@ export default function StockPage() {
       <div className="toolbar" style={{ margin: '16px 0' }}><label className="search-field"><Search size={16}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar por nome ou código..." /></label><select value={filter} onChange={e => setFilter(e.target.value)}><option value="todos">Todos os saldos</option><option value="baixo">Estoque baixo</option><option value="zerado">Sem estoque</option></select></div>
       <div className="table-wrap"><table className="data-table"><thead><tr><th>Produto</th><th>Saldo atual</th><th>Estoque mínimo</th><th>Controle</th><th>Situação</th></tr></thead><tbody>
         {loading ? <tr><td colSpan={5}>Carregando estoque…</td></tr> : visible.map(row => { const balance = Number(row.stock ?? 0), minimum = Number(row.min_stock ?? 0); const low = balance <= minimum; return <tr key={row.id ?? row.sku}><td><strong>{catalogProductTitle(row.name ?? '', row.sku)}</strong><small>{catalogProductSubtitle(row.sku)}</small></td><td><strong>{moneyQty(balance)}</strong></td><td>{moneyQty(minimum)}</td><td><span className={`status-pill ${row.stock_control ? 'is-active' : 'is-inactive'}`}>{row.stock_control ? 'Controlado' : 'Conferência manual'}</span></td><td><span className={`status-pill ${balance <= 0 ? 'danger' : low ? 'warning' : 'success'}`}>{balance <= 0 ? 'Sem estoque' : low ? 'Estoque baixo' : 'Disponível'}</span></td></tr> })}
-        {!loading && visible.length === 0 && <tr><td colSpan={4} className="table-empty">Nenhum produto encontrado.</td></tr>}
+        {!loading && visible.length === 0 && <tr><td colSpan={5} className="table-empty">Nenhum produto encontrado.</td></tr>}
       </tbody></table></div>
     </section>
     <div className="dashboard-grid" style={{ marginTop: 16 }}>
