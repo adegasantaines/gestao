@@ -36,7 +36,6 @@ const categoryPrefix = (name: string) => {
 export default function ProductsPage() {
   const { role } = useAuth()
   const canEdit = role === 'admin' || role === 'estoque'
-  const isAdmin = role === 'admin'
   const [products, setProducts] = useState<Product[]>([])
   const [categories, setCategories] = useState<Category[]>([])
   const [stock, setStock] = useState<Record<string, number>>({})
@@ -56,7 +55,7 @@ export default function ProductsPage() {
   const load = useCallback(async () => {
     if (!supabase) { setError('Supabase não configurado.'); setLoading(false); return }
     setLoading(true); setError('')
-    const [p, c, s, settings] = await Promise.all([
+    const [p, c, s] = await Promise.all([
       supabase.from('products').select('*').order('name'),
       supabase.from('categories').select('*').order('name'),
       supabase.from('product_stock').select('id, stock, low_stock')
