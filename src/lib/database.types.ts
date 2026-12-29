@@ -30,6 +30,8 @@ export interface Database {
           min_stock: number
           active: boolean
           stock_control: boolean
+          delivery_enabled: boolean
+          image_url: string | null
           created_at: string
         }
         Insert: {
@@ -42,6 +44,8 @@ export interface Database {
           min_stock: number
           active: boolean
           stock_control?: boolean
+          delivery_enabled?: boolean
+          image_url?: string | null
           created_at?: string
         }
         Update: {
@@ -53,6 +57,8 @@ export interface Database {
           min_stock?: number
           active?: boolean
           stock_control?: boolean
+          delivery_enabled?: boolean
+          image_url?: string | null
         }
         Relationships: []
       }
@@ -150,8 +156,8 @@ export interface Database {
         Relationships: []
       }
       store_settings: {
-        Row: { id: number; store_name: string; document: string; phone: string; email: string; address: string; city: string; state: string; postal_code: string; updated_at: string }
-        Insert: { id?: number; store_name?: string; document?: string; phone?: string; email?: string; address?: string; city?: string; state?: string; postal_code?: string; updated_at?: string }
+        Row: { id: number; store_name: string; document: string; phone: string; email: string; address: string; city: string; state: string; postal_code: string; delivery_enabled: boolean; updated_at: string }
+        Insert: { id?: number; store_name?: string; document?: string; phone?: string; email?: string; address?: string; city?: string; state?: string; postal_code?: string; delivery_enabled?: boolean; updated_at?: string }
         Update: { store_name?: string; document?: string; phone?: string; email?: string; address?: string; city?: string; state?: string; postal_code?: string; updated_at?: string }
         Relationships: []
       }
