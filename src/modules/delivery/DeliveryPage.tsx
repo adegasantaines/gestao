@@ -46,6 +46,7 @@ export default function DeliveryPage() {
     await load()
   }
   const canOperate=role==='admin'||role==='caixa'
+  const canPay=role==='admin'||role==='caixa'||role==='financeiro'
   const visible=orders.filter(o=>filter==='todos'?true:filter==='ativos'?!['concluido','rejeitado','cancelado'].includes(o.status):o.status===filter)
   return <>
     <div className="page-heading"><div><span className="eyebrow">OPERAÇÃO</span><h1>Pedidos do Delivery</h1><p>Pedidos do site registrados no Supabase. Confira a disponibilidade antes de aceitar.</p></div><button className="secondary-button" onClick={()=>void load()} disabled={loading}>↻ Atualizar</button></div>
@@ -60,6 +61,7 @@ export default function DeliveryPage() {
       {o.address_snapshot&&<p className="delivery-address">{[o.address_snapshot.street,o.address_snapshot.number,o.address_snapshot.district,o.address_snapshot.city,o.address_snapshot.cep].filter(Boolean).join(', ')} {o.address_snapshot.extra?'· '+o.address_snapshot.extra:''}</p>}
       {o.notes&&<p className="delivery-notes">Observações: {o.notes}</p>}
       <p className="delivery-payment">Pagamento: {o.payment_method} · {o.payment_status==='pendente'?'Pendente de confirmação':o.payment_status}</p>
+      {canPay&&o.payment_status==='pendente'&&!['rejeitado','cancelado'].includes(o.status)&&<div className="delivery-actions"><button className="secondary-button" disabled={busy===o.id} onClick={async()=>{const db=supabase as any;setBusy(o.id);const {error:err}=await db.rpc('set_delivery_payment_status',{p_order_id:o.id,p_payment_status:'confirmado',p_note:'Pagamento confirmado pela equipe.'});setBusy(null);if(err)setError(err.message);else{setNotice('Pagamento confirmado.');await load()}}}>Confirmar pagamento recebido</button></div>}
       {o.sale_id&&<p className="delivery-payment">Venda vinculada: {o.sale_id}</p>}
       {canOperate&&<div className="delivery-actions">
         {o.status==='recebido'&&<><button className="primary-button" disabled={busy===o.id} onClick={()=>void action(o,'accept')}>Conferi disponibilidade — aceitar</button><button className="secondary-button danger-action" disabled={busy===o.id} onClick={()=>{const reason=window.prompt('Motivo da rejeição:');if(reason?.trim())void action(o,'reject',reason)}}>Rejeitar</button></>}
