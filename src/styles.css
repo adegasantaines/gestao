@@ -330,3 +330,45 @@
 .product-table-cell>div{display:grid;gap:3px}
 .product-table-cell small{font-size:11px;color:var(--text-muted,#718096)}
 @media(max-width:760px){.product-editor-layout{grid-template-columns:1fr}.product-photo-box{max-width:220px}.product-options{grid-template-columns:1fr}.product-heading-actions{width:100%}.product-heading-actions>*{flex:1;justify-content:center}}
+
+
+/* Legibilidade: escala tipográfica consistente em todos os módulos */
+:root { font-size: 16px; }
+:root:not([data-theme="dark"]) body,
+:root:not([data-theme="dark"]) input,
+:root:not([data-theme="dark"]) select,
+:root:not([data-theme="dark"]) button,
+:root:not([data-theme="dark"]) .page-heading p { font-family:'DM Sans',sans-serif; }
+body { font-size: 14px; line-height: 1.55; }
+.sidebar nav a { font-size: 14px; line-height: 1.4; min-height: 44px; }
+.brand strong { font-size: 15px; }
+.brand small { font-size: 10px; }
+.topbar strong { font-size: 15px; }
+.connection, .role-pill, .top-logout, .topbar-delivery, .theme-toggle { font-size: 12px; }
+.page-content { font-size: 14px; }
+.page-heading h1 { font-size: 30px; line-height: 1.2; }
+.page-heading p { font-size: 14px; line-height: 1.55; }
+.eyebrow { font-size: 10px; letter-spacing: 1.5px; }
+.panel h2, .panel-heading h2 { font-size: 16px; }
+.panel-heading p { font-size: 13px; line-height: 1.5; }
+.data-table { font-size: 13px; }
+.data-table th { font-size: 11px; letter-spacing: .45px; }
+.data-table td { font-size: 13px; line-height: 1.45; padding-top: 12px; padding-bottom: 12px; }
+.data-table td small, .product-table-cell small { font-size: 12px; line-height: 1.4; }
+.toolbar select, .form-grid select, .form-grid input, .inline-form input,
+.search-field input, .login-card input { font-size: 14px; }
+.form-grid label, .login-card label { font-size: 13px; }
+.form-hint, .form-warning, .form-error, .success-message { font-size: 12px; line-height: 1.5; }
+.primary-button, .secondary-button, .icon-button, .text-button { font-size: 13px; }
+.delivery-master-toggle { font-size: 14px; min-height: 43px; }
+.delivery-summary span { font-size: 12px; }
+.delivery-order-head h2 { font-size: 18px; }
+.delivery-order-head p, .delivery-order-item, .delivery-payment, .delivery-address, .delivery-notes { font-size: 13px; line-height: 1.55; }
+.empty-state strong { font-size: 14px; }
+.empty-state span { font-size: 12px; line-height: 1.5; }
+@media(max-width:760px) {
+  .page-heading h1 { font-size: 25px; }
+  .page-heading p { font-size: 13px; }
+  .sidebar nav a { font-size: 10px; }
+  .data-table td { font-size: 12px; }
+}
