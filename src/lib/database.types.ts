@@ -208,6 +208,10 @@ export interface Database {
         Args: { p_purchase_id: string }
         Returns: string
       }
+      register_stock_movement: {
+        Args: { p_product_id: string; p_movement_type: string; p_quantity: number; p_note?: string | null }
+        Returns: number
+      }
     }
     Enums: Record<string, never>
     CompositeTypes: Record<string, never>
