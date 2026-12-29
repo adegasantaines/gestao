@@ -63,3 +63,24 @@
 .status-active{background:#173b31;color:#81d9ae}
 .status-inactive{background:#402a2a;color:#f0a0a0}
 @media(max-width:760px){.user-form{grid-template-columns:1fr}.data-table{min-width:700px}}
+
+
+/* Pedidos do Delivery */
+.delivery-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.delivery-summary>div{display:flex;flex-direction:column;gap:5px;padding:16px;border:1px solid #2d3a52;border-radius:11px;background:#121d30}
+.delivery-summary strong{font:700 24px Manrope;color:#f4bd55}
+.delivery-summary span{font-size:11px;color:#9aa8bd}
+.delivery-order-list{display:grid;gap:14px}
+.delivery-order{padding:18px}
+.delivery-order-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.delivery-order-head h2{margin:7px 0 3px;font-size:17px}
+.delivery-order-head p,.delivery-address,.delivery-notes,.delivery-payment{font-size:11px;color:#9aa8bd;margin:5px 0;line-height:1.5}
+.delivery-order-items{display:grid;gap:8px;margin:16px 0 10px}
+.delivery-order-item{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#dce4ef}
+.delivery-order-item strong{white-space:nowrap}
+.delivery-order-total{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #2d3a52;border-bottom:1px solid #2d3a52;font-size:11px;color:#9aa8bd}
+.delivery-order-total strong{font-size:15px;color:#f3bd57;white-space:nowrap}
+.delivery-address{color:#d4dceb}
+.delivery-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}
+.delivery-actions button{font-size:11px}
+@media(max-width:600px){.delivery-summary{gap:7px}.delivery-summary>div{padding:11px}.delivery-summary strong{font-size:20px}.delivery-order-head{flex-direction:column}.delivery-order-total{align-items:flex-start;flex-direction:column}}
