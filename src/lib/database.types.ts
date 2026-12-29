@@ -29,6 +29,7 @@ export interface Database {
           cost_price: number
           min_stock: number
           active: boolean
+          stock_control: boolean
           created_at: string
         }
         Insert: {
@@ -40,6 +41,7 @@ export interface Database {
           cost_price: number
           min_stock: number
           active: boolean
+          stock_control?: boolean
           created_at?: string
         }
         Update: {
@@ -50,6 +52,7 @@ export interface Database {
           cost_price?: number
           min_stock?: number
           active?: boolean
+          stock_control?: boolean
         }
         Relationships: []
       }
