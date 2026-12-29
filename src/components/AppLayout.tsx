@@ -10,6 +10,7 @@ const links = [
   { to: '/products', label: 'Produtos', icon: Package },
   { to: '/stock', label: 'Estoque', icon: Boxes },
   { to: '/purchases', label: 'Compras', icon: Truck },
+  { to: '/delivery', label: 'Delivery', icon: ShoppingCart },
   { to: '/finance', label: 'Financeiro', icon: Wallet },
   { to: '/reports', label: 'Relatórios', icon: ChartNoAxesCombined },
   { to: '/users', label: 'Usuários', icon: Users },
