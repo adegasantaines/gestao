@@ -44,21 +44,18 @@ export function AppLayout() {
           <Icon size={18}/><span>{label}</span>
         </NavLink>
       )}</nav>
-      <div className="sidebar-bottom">
-        <span className="role-pill">{role ?? 'sem perfil'}</span>
-        <button className="logout" onClick={logout}><LogOut size={17}/> Sair</button>
-      </div>
     </aside>
     <main className="main-area">
       <header className="topbar">
         <div className="topbar-title"><span className="eyebrow">OPERAÇÃO</span><strong>Painel administrativo</strong></div>
         <div className="topbar-actions">
           <span className={`connection ${online ? 'online' : 'offline'}`}>{online ? <Wifi size={16}/> : <WifiOff size={16}/>} {online ? 'Conectado' : 'Sem conexão'}</span>
-          <span className="user-email">{session?.user.email}</span>
+          <span className="role-pill top-role">{role ?? "sem perfil"}</span><span className="user-email">{session?.user.email}</span>
           <NavLink to="/delivery" className="topbar-delivery"><Bike size={17}/> <span>Delivery</span></NavLink>
           <button className="theme-toggle" type="button" onClick={() => setTheme(current => current === 'light' ? 'dark' : 'light')} aria-label={theme === 'light' ? 'Ativar tema escuro' : 'Ativar tema claro'} title={theme === 'light' ? 'Ativar tema escuro' : 'Ativar tema claro'}>
             {theme === 'light' ? <Moon size={17}/> : <Sun size={17}/>}<span>{theme === 'light' ? 'Escuro' : 'Claro'}</span>
           </button>
+          <button className="top-logout" type="button" onClick={logout} title="Sair do sistema" aria-label="Sair do sistema"><LogOut size={17}/><span>Sair</span></button>
         </div>
       </header>
       {!online && <div className="offline-banner">Você está offline. Consultas locais podem estar indisponíveis e vendas ficam bloqueadas até a conexão voltar.</div>}
