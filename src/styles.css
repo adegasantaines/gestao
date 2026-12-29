@@ -406,3 +406,9 @@ button:disabled{cursor:not-allowed;opacity:.58}
 @keyframes asi-shimmer{100%{transform:translateX(100%)}}
 :root[data-theme="dark"] .asi-skeleton,:root[data-theme="dark"] .asi-skeleton-row i{--skeleton-base:#26354a;--skeleton-shine:#ffffff12}
 @media(prefers-reduced-motion:reduce){.asi-skeleton::after,.asi-skeleton-row i::after{animation:none;transform:none;opacity:.25}}
+
+
+.asi-order-loading{display:grid;grid-template-columns:1.1fr 1fr .55fr;gap:14px;align-items:center;min-height:88px}
+.asi-order-loading .asi-skeleton{height:13px;width:100%}
+.asi-order-loading .asi-skeleton:first-child{height:19px;width:72%}
+@media(max-width:600px){.asi-order-loading{grid-template-columns:1fr 1fr;gap:10px}.asi-order-loading .asi-skeleton:last-child{display:none}}
