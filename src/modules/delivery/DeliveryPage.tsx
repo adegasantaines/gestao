@@ -126,6 +126,20 @@ export default function DeliveryPage() {
     setNotice(command==='complete'&&data?.sale_id?'Pedido concluído e venda registrada. Estoque atualizado conforme o controle dos produtos.':'Pedido atualizado: '+(labels[data?.status]||data?.status||'OK'))
     await load()
   }
+  async function startPreparation(order:Order) {
+    const db=supabase as any
+    if(!db)return
+    setBusy(order.id);setError('');setNotice('')
+    if(order.status==='recebido'){
+      const {error:acceptErr}=await db.rpc('manage_delivery_order',{p_order_id:order.id,p_action:'accept',p_reason:null})
+      if(acceptErr){setBusy(null);setError('Não foi possível aceitar o pedido: '+acceptErr.message);return}
+    }
+    const {data,error:prepErr}=await db.rpc('manage_delivery_order',{p_order_id:order.id,p_action:'preparing',p_reason:null})
+    setBusy(null)
+    if(prepErr){setError('Pedido aceito, mas não foi possível iniciar a preparação: '+prepErr.message);await load();return}
+    setNotice('Pedido aceito e enviado para preparação: '+(labels[data?.status]||data?.status||'OK'))
+    await load()
+  }
   const canOperate=role==='admin'||role==='caixa'
   const canPay=role==='admin'||role==='caixa'||role==='financeiro'
   const visible=orders.filter(o=>filter==='todos'?true:filter==='ativos'?!['concluido','rejeitado','cancelado'].includes(o.status):o.status===filter)
@@ -145,8 +159,8 @@ export default function DeliveryPage() {
       {canPay&&o.payment_status==='pendente'&&!['rejeitado','cancelado'].includes(o.status)&&<div className="delivery-actions"><button className="secondary-button" disabled={busy===o.id} onClick={async()=>{if(!window.confirm('Confirma que o dinheiro/Pix/cartão foi realmente recebido? Esta ação libera a conclusão da venda.'))return;const db=supabase as any;setBusy(o.id);const {error:err}=await db.rpc('set_delivery_payment_status',{p_order_id:o.id,p_payment_status:'confirmado',p_note:'Recebimento confirmado pela equipe.'});setBusy(null);if(err)setError(err.message);else{setNotice('Recebimento confirmado.');await load()}}}>Confirmar pagamento recebido</button></div>}
       {o.sale_id&&<p className="delivery-payment">Venda vinculada: {o.sale_id}</p>}
       {canOperate&&<div className="delivery-actions">
-        {o.status==='recebido'&&<><span className="status-pill warning">Comanda criada · aguardando separação</span><button className="primary-button" disabled={busy===o.id} onClick={()=>void action(o,'preparing')}>Iniciar preparação</button><button className="secondary-button danger-action" disabled={busy===o.id} onClick={()=>{const reason=window.prompt('Motivo do cancelamento/rejeição:');if(reason?.trim())void action(o,'reject',reason)}}>Rejeitar</button></>}
-        {o.status==='aceito'&&<button className="primary-button" disabled={busy===o.id} onClick={()=>void action(o,'preparing')}>Iniciar preparação</button>}
+        {o.status==='recebido'&&<><span className="status-pill warning">Comanda criada · aguardando separação</span><button className="primary-button" disabled={busy===o.id} onClick={()=>void startPreparation(o)}>Iniciar preparação</button><button className="secondary-button danger-action" disabled={busy===o.id} onClick={()=>{const reason=window.prompt('Motivo do cancelamento/rejeição:');if(reason?.trim())void action(o,'reject',reason)}}>Rejeitar</button></>}
+        {o.status==='aceito'&&<button className="primary-button" disabled={busy===o.id} onClick={()=>void startPreparation(o)}>Iniciar preparação</button>}
         {o.status==='em_preparacao'&&o.fulfillment_type==='entrega'&&<button className="primary-button" disabled={busy===o.id} onClick={()=>void action(o,'out_for_delivery')}>Saiu para entrega</button>}
         {o.status==='em_preparacao'&&o.fulfillment_type==='retirada'&&<button className="primary-button" disabled={busy===o.id} onClick={()=>void action(o,'ready_for_pickup')}>Pronto para retirada</button>}
         {['saiu_entrega','pronto_retirada'].includes(o.status)&&<button className="primary-button" disabled={busy===o.id||o.payment_status!=='confirmado'} title={o.payment_status!=='confirmado'?'Confirme o recebimento antes de concluir':''} onClick={()=>void action(o,'complete')}>Concluir e registrar venda</button>}
