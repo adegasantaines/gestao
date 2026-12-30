@@ -47,7 +47,7 @@ export default function DeliveryPage() {
     const db=supabase as any
     if(!db)return
     const channel=db.channel('delivery-orders-live')
-      .on('postgres_changes',{event:'INSERT',schema:'public',table:'delivery_orders'},(payload:any)=>{
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'delivery_orders'},()=>{
         setNewOrderAlert(true)
         void load()
         if(soundEnabled){
