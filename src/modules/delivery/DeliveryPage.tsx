@@ -42,7 +42,6 @@ function printOrderTicket(order: Order, target: Window) {
     <div class="line"></div><div><b>Pagamento:</b> ${escapeHtml(order.payment_method)} — ${escapeHtml(order.payment_status)}</div>
     ${order.notes?`<div><b>Observações:</b> <span class="wrap">${escapeHtml(order.notes)}</span></div>`:''}
     <div class="line"></div><div class="center muted">Conferir os itens antes de preparar.</div>
-    <script>window.onload=function(){setTimeout(function(){window.focus();window.print()},250)};<\/script>
   </body></html>`)
   target.document.close()
 }
