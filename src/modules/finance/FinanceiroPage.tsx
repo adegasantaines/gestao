@@ -40,7 +40,6 @@ export default function FinanceiroPage() {
   useEffect(() => { void load() }, [load])
   const revenue = useMemo(() => sales.reduce((a, x) => a + Number(x.total), 0), [sales])
   const serviceFees = useMemo(() => sales.reduce((a, x) => a + Number(x.service_fee || 0), 0), [sales])
-  const serviceFees = useMemo(() => sales.reduce((a, x) => a + Number(x.service_fee || 0), 0), [sales])
   const purchasesTotal = useMemo(() => purchases.reduce((a, x) => a + Number(x.total), 0), [purchases])
   const expensesTotal = useMemo(() => expenses.reduce((a, x) => a + Number(x.amount), 0), [expenses])
   const paidExpenses = useMemo(() => expenses.filter(x => x.paid_at).reduce((a, x) => a + Number(x.amount), 0), [expenses])
