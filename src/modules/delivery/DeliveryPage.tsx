@@ -122,7 +122,7 @@ export default function DeliveryPage() {
       {o.sale_id&&<p className="delivery-payment">Venda vinculada: {o.sale_id}</p>}
       {canOperate&&<div className="delivery-actions">
         {o.status==='recebido'&&<><span className="status-pill warning">Comanda criada · aguardando separação</span><button className="primary-button" disabled={busy===o.id} onClick={()=>void action(o,'preparing')}>Iniciar preparação</button><button className="secondary-button danger-action" disabled={busy===o.id} onClick={()=>{const reason=window.prompt('Motivo do cancelamento/rejeição:');if(reason?.trim())void action(o,'reject',reason)}}>Rejeitar</button></>}
-        {o.status==='aceito'&&<button className="primary-button" disabled={busy===o.id} onClick={()=>void action(o,'preparing')}>Iniciar preparação</button></>
+        {o.status==='aceito'&&<button className="primary-button" disabled={busy===o.id} onClick={()=>void action(o,'preparing')}>Iniciar preparação</button>}
         {o.status==='em_preparacao'&&o.fulfillment_type==='entrega'&&<button className="primary-button" disabled={busy===o.id} onClick={()=>void action(o,'out_for_delivery')}>Saiu para entrega</button>}
         {o.status==='em_preparacao'&&o.fulfillment_type==='retirada'&&<button className="primary-button" disabled={busy===o.id} onClick={()=>void action(o,'ready_for_pickup')}>Pronto para retirada</button>}
         {['saiu_entrega','pronto_retirada'].includes(o.status)&&<button className="primary-button" disabled={busy===o.id||o.payment_status!=='confirmado'} title={o.payment_status!=='confirmado'?'Confirme o recebimento antes de concluir':''} onClick={()=>void action(o,'complete')}>Concluir e registrar venda</button>}
