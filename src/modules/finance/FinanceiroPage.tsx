@@ -8,7 +8,7 @@ type Purchase = { id: string; supplier_name: string | null; total: number; purch
 type Expense = { id: string; description: string; category: string; amount: number; due_date: string; paid_at: string | null; created_at: string }
 const db = supabase as any
 const money = (n: number) => Number(n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
-const today = new Date().toISOString().slice(0, 10)
+const today = (() => { const d = new Date(); const y = d.getFullYear(); const m = String(d.getMonth() + 1).padStart(2, '0'); const day = String(d.getDate()).padStart(2, '0'); return `${y}-${m}-${day}` })()
 
 export default function FinanceiroPage() {
   const { role } = useAuth()
@@ -24,13 +24,26 @@ export default function FinanceiroPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const fetchAll = async (table: string, columns: string, orderColumn: string, status?: string) => {
+    const rows: any[] = []
+    const pageSize = 500
+    for (let from = 0; ; from += pageSize) {
+      let query = db.from(table).select(columns).order(orderColumn, { ascending: false }).range(from, from + pageSize - 1)
+      if (status) query = query.eq('status', status)
+      const { data, error: queryError } = await query
+      if (queryError) return { data: null, error: queryError }
+      rows.push(...(data ?? []))
+      if (!data || data.length < pageSize) break
+    }
+    return { data: rows, error: null }
+  }
   const load = useCallback(async () => {
     if (!db) { setError('Supabase não está configurado.'); setLoading(false); return }
     setLoading(true); setError('')
     const [s, p, e] = await Promise.all([
-      db.from('sales').select('id,number,total,delivery_fee,service_fee,payment_method,created_at,status').eq('status', 'concluida').order('created_at', { ascending: false }).limit(500),
-      db.from('purchases').select('id,supplier_name,total,purchased_at,status').eq('status', 'confirmada').order('purchased_at', { ascending: false }).limit(500),
-      db.from('finance_expenses').select('id,description,category,amount,due_date,paid_at,created_at').order('created_at', { ascending: false }).limit(500)
+      fetchAll('sales', 'id,number,total,delivery_fee,service_fee,payment_method,created_at,status', 'created_at', 'concluida'),
+      fetchAll('purchases', 'id,supplier_name,total,purchased_at,status', 'purchased_at', 'confirmada'),
+      fetchAll('finance_expenses', 'id,description,category,amount,due_date,paid_at,created_at', 'created_at')
     ])
     const failure = s.error || p.error || e.error
     if (failure) setError(failure.message)
@@ -84,7 +97,7 @@ export default function FinanceiroPage() {
     </section>
     <section className="panel" style={{ marginTop: 18 }}><div className="panel-heading"><div><h2>Movimentações de origem</h2><p>Vendas, taxas, compras e despesas são consolidadas sem duplicar lançamentos.</p></div></div>
       <div className="form-grid"><div><strong>Despesas pagas</strong><h2>{money(paidExpenses)}</h2></div><div><strong>Despesas pendentes</strong><h2>{money(pendingExpenses)}</h2></div><div><strong>Vendas registradas</strong><h2>{sales.length}</h2></div><div><strong>Compras recebidas</strong><h2>{purchases.length}</h2></div></div>
-      <p className="form-hint">Critério: considera até 500 vendas, compras e despesas mais recentes. Receita de produtos exclui a taxa de entrega e a reserva de serviço (R$ 0,99), exibidas separadamente. Compras confirmadas representam mercadoria recebida, não pagamento ao fornecedor. Este resultado é gerencial simplificado, não fluxo de caixa nem DRE contábil; contas a pagar de fornecedores e conciliação de recebimentos ainda não estão implementadas.</p>
+      <p className="form-hint">Critério: percorre vendas, compras e despesas em páginas de 500 registros, sem limitar o total ao primeiro lote. Receita de produtos exclui a taxa de entrega e a reserva de serviço (R$ 0,99), exibidas separadamente. Compras confirmadas representam mercadoria recebida, não pagamento ao fornecedor. Este resultado é gerencial simplificado, não fluxo de caixa nem DRE contábil; contas a pagar de fornecedores e conciliação de recebimentos ainda não estão implementadas.</p>
     </section>
     {loading && <div className="table-empty">Carregando dados financeiros…</div>}
   </>
