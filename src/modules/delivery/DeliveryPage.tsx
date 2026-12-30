@@ -55,15 +55,23 @@ export default function DeliveryPage() {
             const AudioContextClass=(window as any).AudioContext||(window as any).webkitAudioContext
             if(AudioContextClass){
               const ctx=new AudioContextClass()
-              const oscillator=ctx.createOscillator()
-              const gain=ctx.createGain()
-              oscillator.type='sine';oscillator.frequency.value=880
-              gain.gain.setValueAtTime(0.0001,ctx.currentTime)
-              gain.gain.exponentialRampToValueAtTime(0.18,ctx.currentTime+0.03)
-              gain.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+0.45)
-              oscillator.connect(gain);gain.connect(ctx.destination)
-              oscillator.start();oscillator.stop(ctx.currentTime+0.48)
-              oscillator.onended=()=>void ctx.close()
+              const master=ctx.createGain()
+              master.gain.value=0.9
+              master.connect(ctx.destination)
+              ;[0,0.65,1.3,1.95].forEach((offset,index)=>{
+                const oscillator=ctx.createOscillator()
+                const gain=ctx.createGain()
+                oscillator.type='square'
+                oscillator.frequency.value=index%2===0?1046:880
+                gain.gain.setValueAtTime(0.0001,ctx.currentTime+offset)
+                gain.gain.exponentialRampToValueAtTime(0.85,ctx.currentTime+offset+0.025)
+                gain.gain.setValueAtTime(0.85,ctx.currentTime+offset+0.28)
+                gain.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+offset+0.42)
+                oscillator.connect(gain);gain.connect(master)
+                oscillator.start(ctx.currentTime+offset)
+                oscillator.stop(ctx.currentTime+offset+0.44)
+                if(index===3)oscillator.onended=()=>void ctx.close()
+              })
             }
           }catch{}
         }
