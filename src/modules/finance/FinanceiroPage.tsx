@@ -40,6 +40,7 @@ export default function FinanceiroPage() {
   useEffect(() => { void load() }, [load])
   const revenue = useMemo(() => sales.reduce((a, x) => a + Number(x.total), 0), [sales])
   const serviceFees = useMemo(() => sales.reduce((a, x) => a + Number(x.service_fee || 0), 0), [sales])
+  const serviceFees = useMemo(() => sales.reduce((a, x) => a + Number(x.service_fee || 0), 0), [sales])
   const purchasesTotal = useMemo(() => purchases.reduce((a, x) => a + Number(x.total), 0), [purchases])
   const expensesTotal = useMemo(() => expenses.reduce((a, x) => a + Number(x.amount), 0), [expenses])
   const paidExpenses = useMemo(() => expenses.filter(x => x.paid_at).reduce((a, x) => a + Number(x.amount), 0), [expenses])
@@ -63,6 +64,7 @@ export default function FinanceiroPage() {
     {error && <div className="form-error page-alert">{error}</div>}{notice && <div className="success-message page-alert">{notice}</div>}
     <div className="stats-grid">
       <section className="stat-card"><div><span>Receita de vendas</span><TrendingUp size={18}/></div><strong>{money(revenue)}</strong><small>Vendas concluídas carregadas</small></section>
+      <section className="stat-card"><div><span>Reserva de serviço</span><Wallet size={18}/></div><strong>{money(serviceFees)}</strong><small>Taxas de serviço dos pedidos concluídos</small></section>
       <section className="stat-card"><div><span>Reserva de serviço</span><Wallet size={18}/></div><strong>{money(serviceFees)}</strong><small>Taxas de serviço dos pedidos concluídos</small></section>
       <section className="stat-card"><div><span>Compras recebidas</span><ReceiptText size={18}/></div><strong>{money(purchasesTotal)}</strong><small>Compras confirmadas</small></section>
       <section className="stat-card"><div><span>Despesas cadastradas</span><TrendingDown size={18}/></div><strong>{money(expensesTotal)}</strong><small>Pagas e pendentes</small></section>
