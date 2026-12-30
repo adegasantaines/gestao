@@ -20,12 +20,12 @@ function printOrderTicket(order: Order, target: Window) {
   const address = order.address_snapshot
     ? [order.address_snapshot.street, order.address_snapshot.number, order.address_snapshot.district, order.address_snapshot.city, order.address_snapshot.cep, order.address_snapshot.extra].filter(Boolean).join(', ')
     : ''
-  const rows = order.items.map(item => `<div class="item"><span>${item.quantity}x ${escapeHtml(item.product_name_snapshot)}</span><b>${money(Number(item.line_total ?? item.quantity * item.unit_price))}</b></div>`).join('')
+  const rows = order.items.map(item => `<div class="item-detail"><div class="product-name">${escapeHtml(item.product_name_snapshot)}</div><div class="item"><span>${Number(item.quantity)} x ${money(Number(item.unit_price))}</span><b>${money(Number(item.line_total ?? item.quantity * item.unit_price))}</b></div></div>`).join('')
   target.document.open()
   target.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Pedido ${escapeHtml(order.id.slice(0,8))}</title><style>
     @page{size:58mm auto;margin:3mm}*{box-sizing:border-box}body{width:52mm;margin:0 auto;color:#000;font:11px/1.35 Arial,sans-serif}
     h1{font-size:15px;text-align:center;margin:3px 0}h2{font-size:12px;margin:8px 0 3px}.center{text-align:center}
-    .muted{font-size:9px}.line{border-top:1px dashed #000;margin:8px 0}.item{display:flex;justify-content:space-between;gap:5px;margin:5px 0}.item span{max-width:36mm;overflow-wrap:anywhere}
+    .muted{font-size:9px}.line{border-top:1px dashed #000;margin:8px 0}.item{display:flex;justify-content:space-between;gap:5px;margin:3px 0}.item span{max-width:36mm;overflow-wrap:anywhere}.item-detail{margin:7px 0}.product-name{font-weight:bold;overflow-wrap:anywhere}
     .total{font-size:15px;font-weight:bold}.label{font-weight:bold}.wrap{overflow-wrap:anywhere}
   </style></head><body>
     <h1>ADEGA SANTA INÊS</h1><div class="center"><b>COMANDA DO DELIVERY</b><div class="muted">Pedido #${escapeHtml(order.id.slice(0,8).toUpperCase())}</div></div>
