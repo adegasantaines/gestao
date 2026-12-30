@@ -43,6 +43,11 @@ export default function DeliveryPage() {
     setLoading(false)
   },[])
   useEffect(()=>{void load()},[load])
+  // Contingência: mantém a lista atualizada mesmo se a conexão Realtime cair.
+  useEffect(()=>{
+    const timer=window.setInterval(()=>{void load()},15000)
+    return ()=>window.clearInterval(timer)
+  },[load])
   useEffect(()=>{
     const db=supabase as any
     if(!db)return
