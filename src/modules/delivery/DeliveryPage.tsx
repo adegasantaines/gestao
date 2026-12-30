@@ -7,7 +7,7 @@ type Order = {
   id: string; customer_name: string; customer_phone: string
   fulfillment_type: 'entrega' | 'retirada'; status: string
   payment_method: string; payment_status: string
-  subtotal: number; delivery_fee: number; total: number
+  subtotal: number; delivery_fee: number; service_fee: number; total: number
   address_snapshot: { street?: string; number?: string; district?: string; city?: string; cep?: string; extra?: string } | null
   notes: string | null; sale_id: string | null; created_at: string
   items: Array<{ id: string; product_name_snapshot: string; quantity: number; unit_price: number; line_total: number }>
@@ -74,7 +74,7 @@ export default function DeliveryPage() {
     <div className="delivery-order-list">{visible.map(o=><article className="panel delivery-order" key={o.id}>
       <div className="delivery-order-head"><div><span className="eyebrow">{dateTime(o.created_at)} · {o.fulfillment_type==='entrega'?'ENTREGA':'RETIRADA'}</span><h2>{o.customer_name}</h2><p>{o.customer_phone}</p></div><span className={'status-pill '+(o.status==='recebido'?'warning':o.status==='concluido'?'success':'is-active')}>{labels[o.status]||o.status}</span></div>
       <div className="delivery-order-items">{o.items.map(i=><div className="delivery-order-item" key={i.id}><span>{i.quantity}× {i.product_name_snapshot}</span><strong>{money(Number(i.line_total??i.quantity*i.unit_price))}</strong></div>)}</div>
-      <div className="delivery-order-total"><span>Subtotal {money(Number(o.subtotal))} · Entrega {money(Number(o.delivery_fee))}</span><strong>{money(Number(o.total))}</strong></div>
+      <div className="delivery-order-total"><span>Subtotal {money(Number(o.subtotal))} · Entrega {money(Number(o.delivery_fee))} · Serviço {money(Number(o.service_fee))}</span><strong>{money(Number(o.total))}</strong></div>
       {o.address_snapshot&&<p className="delivery-address">{[o.address_snapshot.street,o.address_snapshot.number,o.address_snapshot.district,o.address_snapshot.city,o.address_snapshot.cep].filter(Boolean).join(', ')} {o.address_snapshot.extra?'· '+o.address_snapshot.extra:''}</p>}
       {o.notes&&<p className="delivery-notes">Observações: {o.notes}</p>}
       <p className="delivery-payment">Pagamento: {o.payment_method} · {o.payment_status==='pendente'?'Pendente de confirmação':o.payment_status}</p>
