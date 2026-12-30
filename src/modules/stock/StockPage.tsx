@@ -71,7 +71,7 @@ export default function StockPage() {
       p_product_id: productId,
       p_movement_type: movementType,
       p_quantity: amount,
-      p_note: note.trim() || null
+      p_note: note.trim() || undefined
     })
     setSaving(false)
     if (movementError) { setError(`Não foi possível registrar a movimentação: ${movementError.message}`); return }
