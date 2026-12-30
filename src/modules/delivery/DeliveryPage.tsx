@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Bike } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../auth/AuthProvider'
@@ -57,6 +57,7 @@ export default function DeliveryPage() {
   const [notice,setNotice] = useState('')
   const [newOrderAlert,setNewOrderAlert] = useState(false)
   const [soundEnabled,setSoundEnabled] = useState(false)
+  const audioContextRef = useRef<AudioContext | null>(null)
   const [deliveryEnabled,setDeliveryEnabled] = useState(true)
   const [deliverySaving,setDeliverySaving] = useState(false)
   const load = useCallback(async () => {
@@ -88,25 +89,24 @@ export default function DeliveryPage() {
         void load()
         if(soundEnabled){
           try{
-            const AudioContextClass=(window as any).AudioContext||(window as any).webkitAudioContext
-            if(AudioContextClass){
-              const ctx=new AudioContextClass()
+            const ctx=audioContextRef.current
+            if(ctx){
+              if(ctx.state==='suspended') void ctx.resume()
               const master=ctx.createGain()
-              master.gain.value=0.9
+              master.gain.value=0.35
               master.connect(ctx.destination)
-              ;[0,0.65,1.3,1.95].forEach((offset,index)=>{
+              ;[0,0.45,0.9].forEach((offset,index)=>{
                 const oscillator=ctx.createOscillator()
                 const gain=ctx.createGain()
-                oscillator.type='square'
-                oscillator.frequency.value=index%2===0?1046:880
+                oscillator.type='sine'
+                oscillator.frequency.value=index%2===0?880:1175
                 gain.gain.setValueAtTime(0.0001,ctx.currentTime+offset)
-                gain.gain.exponentialRampToValueAtTime(0.85,ctx.currentTime+offset+0.025)
-                gain.gain.setValueAtTime(0.85,ctx.currentTime+offset+0.28)
-                gain.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+offset+0.42)
+                gain.gain.exponentialRampToValueAtTime(0.35,ctx.currentTime+offset+0.025)
+                gain.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+offset+0.28)
                 oscillator.connect(gain);gain.connect(master)
                 oscillator.start(ctx.currentTime+offset)
-                oscillator.stop(ctx.currentTime+offset+0.44)
-                if(index===3)oscillator.onended=()=>void ctx.close()
+                oscillator.stop(ctx.currentTime+offset+0.3)
+                if(index===2)oscillator.onended=()=>master.disconnect()
               })
             }
           }catch{}
@@ -180,7 +180,7 @@ export default function DeliveryPage() {
   const canPay=role==='admin'||role==='caixa'||role==='financeiro'
   const visible=orders.filter(o=>filter==='todos'?true:filter==='ativos'?!['concluido','rejeitado','cancelado'].includes(o.status):o.status===filter)
   return <>
-    <div className="page-heading"><div><span className="eyebrow">OPERAÇÃO</span><h1>Pedidos do Delivery</h1><p>Pedidos do site registrados no Supabase. A comanda entra automaticamente na preparação; confira disponibilidade e pagamento antes de concluir.</p><div className="form-warning page-alert">Atenção: o estoque cadastrado é provisório (50 unidades por produto ativo) e precisa ser conferido com a quantidade física antes de aceitar pedidos. Confirme o pagamento somente depois de recebê-lo.</div></div><div className="product-heading-actions"><button className="secondary-button" onClick={()=>{setSoundEnabled(true);setNewOrderAlert(false);try{const A=(window as any).AudioContext||(window as any).webkitAudioContext;if(A){const x=new A();const o=x.createOscillator();o.connect(x.destination);o.start();o.stop(x.currentTime+0.12);o.onended=()=>void x.close()}}catch{};if('Notification' in window&&Notification.permission==='default')void Notification.requestPermission()}}>{soundEnabled?'Alerta sonoro ativado':'Ativar alerta sonoro'}</button><button className="secondary-button" onClick={testPrinter}>Teste de impressora</button>{role==='admin'&&<button className={`delivery-master-toggle ${deliveryEnabled?'is-on':'is-off'}`} onClick={()=>void toggleDelivery()} disabled={deliverySaving}><Bike size={17}/>{deliverySaving?'Atualizando…':deliveryEnabled?'Delivery ligado':'Delivery desligado'}</button>}<button className="secondary-button" onClick={()=>void load()} disabled={loading}>↻ Atualizar</button></div></div>
+    <div className="page-heading"><div><span className="eyebrow">OPERAÇÃO</span><h1>Pedidos do Delivery</h1><p>Pedidos do site registrados no Supabase. A comanda entra automaticamente na preparação; confira disponibilidade e pagamento antes de concluir.</p><div className="form-warning page-alert">Atenção: o estoque cadastrado é provisório (50 unidades por produto ativo) e precisa ser conferido com a quantidade física antes de aceitar pedidos. Confirme o pagamento somente depois de recebê-lo.</div></div><div className="product-heading-actions"><button className="secondary-button" onClick={async()=>{setNewOrderAlert(false);try{const A=(window as any).AudioContext||(window as any).webkitAudioContext;if(A){const x=audioContextRef.current??new A();audioContextRef.current=x;if(x.state==='suspended')await x.resume();const o=x.createOscillator();const g=x.createGain();o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(0.0001,x.currentTime);g.gain.exponentialRampToValueAtTime(0.25,x.currentTime+0.03);g.gain.exponentialRampToValueAtTime(0.0001,x.currentTime+0.35);o.connect(g);g.connect(x.destination);o.start();o.stop(x.currentTime+0.36)}setSoundEnabled(true)}catch{setError('O navegador não liberou o áudio. Toque novamente para ativar o som.')}if('Notification' in window&&Notification.permission==='default'){const permission=await Notification.requestPermission();if(permission!=='granted')setNotice('Som ativado. As notificações do navegador não foram autorizadas.')}else if(!('Notification' in window)){setNotice('Som ativado. Este navegador não oferece notificações nesta janela.')}}}>{soundEnabled?'Som ativado · testar':'Ativar e testar som'}</button><button className="secondary-button" onClick={testPrinter}>Teste de impressora</button>{role==='admin'&&<button className={`delivery-master-toggle ${deliveryEnabled?'is-on':'is-off'}`} onClick={()=>void toggleDelivery()} disabled={deliverySaving}><Bike size={17}/>{deliverySaving?'Atualizando…':deliveryEnabled?'Delivery ligado':'Delivery desligado'}</button>}<button className="secondary-button" onClick={()=>void load()} disabled={loading}>↻ Atualizar</button></div></div>
     <div className="delivery-summary"><div><strong>{orders.filter(o=>o.status==='recebido').length}</strong><span>Aguardando</span></div><div><strong>{orders.filter(o=>['aceito','em_preparacao','saiu_entrega','pronto_retirada'].includes(o.status)).length}</strong><span>Em andamento</span></div><div><strong>{orders.filter(o=>o.status==='concluido').length}</strong><span>Concluídos</span></div></div>
     {newOrderAlert&&<div className="success-message page-alert">Novo pedido recebido! Confira a lista de pedidos.</div>}<div className="toolbar"><select value={filter} onChange={e=>setFilter(e.target.value)} aria-label="Filtrar pedidos"><option value="ativos">Pedidos em aberto</option><option value="recebido">Aguardando conferência</option><option value="aceito">Aceitos</option><option value="em_preparacao">Em preparação</option><option value="saiu_entrega">Saiu para entrega</option><option value="pronto_retirada">Prontos para retirada</option><option value="concluido">Concluídos</option><option value="todos">Todos</option></select></div>
     {error&&<div className="form-error page-alert">{error}</div>}{notice&&<div className="success-message page-alert">{notice}</div>}
