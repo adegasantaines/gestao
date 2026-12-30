@@ -24,6 +24,8 @@ export default function DeliveryPage() {
   const [busy,setBusy] = useState<string|null>(null)
   const [error,setError] = useState('')
   const [notice,setNotice] = useState('')
+  const [soundEnabled,setSoundEnabled] = useState(false)
+  const [newOrderAlert,setNewOrderAlert] = useState(false)
   const [deliveryEnabled,setDeliveryEnabled] = useState(true)
   const [deliverySaving,setDeliverySaving] = useState(false)
   const load = useCallback(async () => {
@@ -41,6 +43,36 @@ export default function DeliveryPage() {
     setLoading(false)
   },[])
   useEffect(()=>{void load()},[load])
+  useEffect(()=>{
+    const db=supabase as any
+    if(!db)return
+    const channel=db.channel('delivery-orders-live')
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'delivery_orders'},(payload:any)=>{
+        setNewOrderAlert(true)
+        void load()
+        if(soundEnabled){
+          try{
+            const AudioContextClass=(window as any).AudioContext||(window as any).webkitAudioContext
+            if(AudioContextClass){
+              const ctx=new AudioContextClass()
+              const oscillator=ctx.createOscillator()
+              const gain=ctx.createGain()
+              oscillator.type='sine';oscillator.frequency.value=880
+              gain.gain.setValueAtTime(0.0001,ctx.currentTime)
+              gain.gain.exponentialRampToValueAtTime(0.18,ctx.currentTime+0.03)
+              gain.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+0.45)
+              oscillator.connect(gain);gain.connect(ctx.destination)
+              oscillator.start();oscillator.stop(ctx.currentTime+0.48)
+              oscillator.onended=()=>void ctx.close()
+            }
+          }catch{}
+        }
+        if('Notification' in window && Notification.permission==='granted'){
+          new Notification('Novo pedido — Adega Santa Inês',{body:'Um novo pedido chegou pelo Delivery.'})
+        }
+      }).subscribe()
+    return ()=>{void db.removeChannel(channel)}
+  },[load,soundEnabled])
   async function toggleDelivery() {
     const db=supabase as any
     if(!db||role!=='admin'||deliverySaving)return
@@ -66,9 +98,9 @@ export default function DeliveryPage() {
   const canPay=role==='admin'||role==='caixa'||role==='financeiro'
   const visible=orders.filter(o=>filter==='todos'?true:filter==='ativos'?!['concluido','rejeitado','cancelado'].includes(o.status):o.status===filter)
   return <>
-    <div className="page-heading"><div><span className="eyebrow">OPERAÇÃO</span><h1>Pedidos do Delivery</h1><p>Pedidos do site registrados no Supabase. Confira a disponibilidade antes de aceitar.</p><div className="form-warning page-alert">Operação supervisionada: confira fisicamente os produtos antes de aceitar. O controle automático de estoque ainda não está ativado para os produtos cadastrados. Confirme o pagamento somente depois de recebê-lo.</div></div><div className="product-heading-actions">{role==='admin'&&<button className={`delivery-master-toggle ${deliveryEnabled?'is-on':'is-off'}`} onClick={()=>void toggleDelivery()} disabled={deliverySaving}><Bike size={17}/>{deliverySaving?'Atualizando…':deliveryEnabled?'Delivery ligado':'Delivery desligado'}</button>}<button className="secondary-button" onClick={()=>void load()} disabled={loading}>↻ Atualizar</button></div></div>
+    <div className="page-heading"><div><span className="eyebrow">OPERAÇÃO</span><h1>Pedidos do Delivery</h1><p>Pedidos do site registrados no Supabase. Confira a disponibilidade antes de aceitar.</p><div className="form-warning page-alert">Operação supervisionada: confira fisicamente os produtos antes de aceitar. O controle automático de estoque ainda não está ativado para os produtos cadastrados. Confirme o pagamento somente depois de recebê-lo.</div></div><div className="product-heading-actions"><button className="secondary-button" onClick={()=>{setSoundEnabled(true);setNewOrderAlert(false);try{const A=(window as any).AudioContext||(window as any).webkitAudioContext;if(A){const x=new A();const o=x.createOscillator();o.connect(x.destination);o.start();o.stop(x.currentTime+0.12);o.onended=()=>void x.close()}}catch{};if('Notification' in window&&Notification.permission==='default')void Notification.requestPermission()}}>{soundEnabled?'Alerta sonoro ativado':'Ativar alerta sonoro'}</button>{role==='admin'&&<button className={`delivery-master-toggle ${deliveryEnabled?'is-on':'is-off'}`} onClick={()=>void toggleDelivery()} disabled={deliverySaving}><Bike size={17}/>{deliverySaving?'Atualizando…':deliveryEnabled?'Delivery ligado':'Delivery desligado'}</button>}<button className="secondary-button" onClick={()=>void load()} disabled={loading}>↻ Atualizar</button></div></div>
     <div className="delivery-summary"><div><strong>{orders.filter(o=>o.status==='recebido').length}</strong><span>Aguardando</span></div><div><strong>{orders.filter(o=>['aceito','em_preparacao','saiu_entrega','pronto_retirada'].includes(o.status)).length}</strong><span>Em andamento</span></div><div><strong>{orders.filter(o=>o.status==='concluido').length}</strong><span>Concluídos</span></div></div>
-    <div className="toolbar"><select value={filter} onChange={e=>setFilter(e.target.value)} aria-label="Filtrar pedidos"><option value="ativos">Pedidos em aberto</option><option value="recebido">Aguardando conferência</option><option value="aceito">Aceitos</option><option value="em_preparacao">Em preparação</option><option value="saiu_entrega">Saiu para entrega</option><option value="pronto_retirada">Prontos para retirada</option><option value="concluido">Concluídos</option><option value="todos">Todos</option></select></div>
+    {newOrderAlert&&<div className="success-message page-alert">Novo pedido recebido! Confira a lista de pedidos.</div>}<div className="toolbar"><select value={filter} onChange={e=>setFilter(e.target.value)} aria-label="Filtrar pedidos"><option value="ativos">Pedidos em aberto</option><option value="recebido">Aguardando conferência</option><option value="aceito">Aceitos</option><option value="em_preparacao">Em preparação</option><option value="saiu_entrega">Saiu para entrega</option><option value="pronto_retirada">Prontos para retirada</option><option value="concluido">Concluídos</option><option value="todos">Todos</option></select></div>
     {error&&<div className="form-error page-alert">{error}</div>}{notice&&<div className="success-message page-alert">{notice}</div>}
     {loading?<div className="delivery-order-list" aria-label="Carregando pedidos">{[1,2,3].map(n=><article className="panel asi-order-loading" key={n}><div className="asi-skeleton"/><div className="asi-skeleton"/><div className="asi-skeleton"/></article>)}</div>:visible.length===0?<div className="panel empty-state"><strong>Nenhum pedido nesta lista</strong><span>Os pedidos enviados pelo site aparecerão aqui.</span></div>:
     <div className="delivery-order-list">{visible.map(o=><article className="panel delivery-order" key={o.id}>
