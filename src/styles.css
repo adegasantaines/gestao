@@ -412,3 +412,20 @@ button:disabled{cursor:not-allowed;opacity:.58}
 .asi-order-loading .asi-skeleton{height:13px;width:100%}
 .asi-order-loading .asi-skeleton:first-child{height:19px;width:72%}
 @media(max-width:600px){.asi-order-loading{grid-template-columns:1fr 1fr;gap:10px}.asi-order-loading .asi-skeleton:last-child{display:none}}
+
+
+/* Instalação da Gestão como aplicativo no celular */
+.install-app-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:0 12px;border:1px solid #72551f;border-radius:9px;background:#342817;color:#f7c45c;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.install-app-button:hover{background:#47351c;border-color:#a87928}
+.install-help-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:rgba(3,8,18,.72);backdrop-filter:blur(5px)}
+.install-help{position:relative;width:min(100%,430px);max-height:min(90vh,680px);overflow:auto;padding:26px;border:1px solid #34415a;border-radius:18px;background:#121c30;color:#e8edf7;box-shadow:0 24px 80px #0008}
+.install-help-close{position:absolute;top:12px;right:14px;width:34px;height:34px;border:0;border-radius:9px;background:#25324a;color:#dce5f2;font-size:24px;cursor:pointer}
+.install-help-icon{display:grid;place-items:center;width:48px;height:48px;margin-bottom:16px;border-radius:14px;background:#3a2c17;color:#f7c45c}
+.install-help h2{margin:0 35px 9px 0;font-family:Manrope,sans-serif;font-size:20px}
+.install-help p{margin:0 0 18px;color:#a9b6ca;font-size:13px;line-height:1.55}
+.install-help-steps{display:grid;gap:10px;margin-bottom:20px;padding:15px;border:1px solid #2a3851;border-radius:12px;background:#0e1729;font-size:12px;color:#c4cede}
+.install-help-steps strong{display:flex;align-items:center;gap:7px;margin-top:4px;color:#f3bd51}
+.install-help-steps span{line-height:1.45}
+.install-help .primary-button{width:100%}
+@media(max-width:760px){.install-app-button{min-height:34px;padding:0 9px;font-size:10px}.topbar{padding:0 12px}.topbar-actions{gap:7px}.topbar .user-email,.topbar .top-role{display:none}}
+@media(max-width:430px){.install-app-button span{display:inline}.install-app-button{gap:5px;padding:0 8px}.topbar-title strong{font-size:12px}.topbar-title .eyebrow{font-size:8px}}
