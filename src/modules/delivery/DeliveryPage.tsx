@@ -14,6 +14,37 @@ type Order = {
 }
 const money = (v: number) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 const dateTime = (v: string) => new Date(v).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+
+const escapeHtml = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char] as string))
+function printOrderTicket(order: Order, target: Window) {
+  const address = order.address_snapshot
+    ? [order.address_snapshot.street, order.address_snapshot.number, order.address_snapshot.district, order.address_snapshot.city, order.address_snapshot.cep, order.address_snapshot.extra].filter(Boolean).join(', ')
+    : ''
+  const rows = order.items.map(item => `<div class="item"><span>${item.quantity}x ${escapeHtml(item.product_name_snapshot)}</span><b>${money(Number(item.line_total ?? item.quantity * item.unit_price))}</b></div>`).join('')
+  target.document.open()
+  target.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Pedido ${escapeHtml(order.id.slice(0,8))}</title><style>
+    @page{size:58mm auto;margin:3mm}*{box-sizing:border-box}body{width:52mm;margin:0 auto;color:#000;font:11px/1.35 Arial,sans-serif}
+    h1{font-size:15px;text-align:center;margin:3px 0}h2{font-size:12px;margin:8px 0 3px}.center{text-align:center}
+    .muted{font-size:9px}.line{border-top:1px dashed #000;margin:8px 0}.item{display:flex;justify-content:space-between;gap:5px;margin:5px 0}.item span{max-width:36mm;overflow-wrap:anywhere}
+    .total{font-size:15px;font-weight:bold}.label{font-weight:bold}.wrap{overflow-wrap:anywhere}
+  </style></head><body>
+    <h1>ADEGA SANTA INÊS</h1><div class="center"><b>COMANDA DO DELIVERY</b><div class="muted">Pedido #${escapeHtml(order.id.slice(0,8).toUpperCase())}</div></div>
+    <div class="line"></div><div><b>Recebido:</b> ${escapeHtml(dateTime(order.created_at))}</div>
+    <div><b>Cliente:</b> ${escapeHtml(order.customer_name)}</div><div><b>Telefone:</b> ${escapeHtml(order.customer_phone)}</div>
+    <div><b>Modalidade:</b> ${order.fulfillment_type==='entrega'?'Entrega':'Retirada'}</div>
+    ${address?`<div><b>Endereço:</b> <span class="wrap">${escapeHtml(address)}</span></div>`:''}
+    <div class="line"></div><h2>ITENS DO PEDIDO</h2>${rows}
+    <div class="line"></div><div class="item"><span>Subtotal</span><b>${money(Number(order.subtotal))}</b></div>
+    <div class="item"><span>Entrega</span><b>${money(Number(order.delivery_fee))}</b></div>
+    <div class="item"><span>Taxa de serviço</span><b>${money(Number(order.service_fee))}</b></div>
+    <div class="item total"><span>TOTAL</span><b>${money(Number(order.total))}</b></div>
+    <div class="line"></div><div><b>Pagamento:</b> ${escapeHtml(order.payment_method)} — ${escapeHtml(order.payment_status)}</div>
+    ${order.notes?`<div><b>Observações:</b> <span class="wrap">${escapeHtml(order.notes)}</span></div>`:''}
+    <div class="line"></div><div class="center muted">Conferir os itens antes de preparar.</div>
+    <script>window.onload=function(){setTimeout(function(){window.focus();window.print()},250)};<\/script>
+  </body></html>`)
+  target.document.close()
+}
 const labels: Record<string,string> = { recebido:'Aguardando conferência',aceito:'Aceito',em_preparacao:'Em preparação',saiu_entrega:'Saiu para entrega',pronto_retirada:'Pronto para retirada',concluido:'Concluído',rejeitado:'Rejeitado',cancelado:'Cancelado' }
 
 export default function DeliveryPage() {
@@ -130,14 +161,19 @@ export default function DeliveryPage() {
     const db=supabase as any
     if(!db)return
     setBusy(order.id);setError('');setNotice('')
+    // Abrir a janela durante o clique do operador evita o bloqueio de pop-up.
+    const printTarget=order.status==='recebido'?window.open('', '_blank', 'width=420,height=720'):null
+    let acceptedNow=false
     if(order.status==='recebido'){
       const {error:acceptErr}=await db.rpc('manage_delivery_order',{p_order_id:order.id,p_action:'accept',p_reason:null})
-      if(acceptErr){setBusy(null);setError('Não foi possível aceitar o pedido: '+acceptErr.message);return}
+      if(acceptErr){if(printTarget&&!printTarget.closed)printTarget.close();setBusy(null);setError('Não foi possível aceitar o pedido: '+acceptErr.message);return}
+      acceptedNow=true
+      if(printTarget&&!printTarget.closed)printOrderTicket(order,printTarget)
     }
     const {data,error:prepErr}=await db.rpc('manage_delivery_order',{p_order_id:order.id,p_action:'preparing',p_reason:null})
     setBusy(null)
-    if(prepErr){setError('Pedido aceito, mas não foi possível iniciar a preparação: '+prepErr.message);await load();return}
-    setNotice('Pedido aceito e enviado para preparação: '+(labels[data?.status]||data?.status||'OK'))
+    if(prepErr){setError((acceptedNow?'Pedido aceito e comanda enviada para impressão, mas ':'')+'não foi possível iniciar a preparação: '+prepErr.message);await load();return}
+    setNotice((acceptedNow?'Pedido aceito; comanda enviada para impressão. ':'')+'Pedido enviado para preparação: '+(labels[data?.status]||data?.status||'OK')+(acceptedNow&&!printTarget?' (o navegador bloqueou a janela de impressão; permita pop-ups para imprimir automaticamente).':''))
     await load()
   }
   const canOperate=role==='admin'||role==='caixa'
