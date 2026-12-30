@@ -19,6 +19,7 @@ export default function ComprasPage() {
   const [date, setDate] = useState(today)
   const [items, setItems] = useState<Item[]>([])
   const [query, setQuery] = useState('')
+  const [selectedProductId, setSelectedProductId] = useState('')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -41,6 +42,7 @@ export default function ComprasPage() {
   function addProduct(p: Product) {
     setItems(old => { const found = old.find(i => i.product_id === p.id); return found ? old.map(i => i.product_id === p.id ? { ...i, quantity: i.quantity + 1 } : i) : [...old, { product_id: p.id, name: p.name, quantity: 1, unit_cost: Number(p.cost_price || 0), previous_cost: Number(p.cost_price || 0), update_cost: false }] })
     setQuery('')
+    setSelectedProductId('')
   }
   function changeItem(id: string, patch: Partial<Item>) { setItems(old => old.map(i => i.product_id === id ? { ...i, ...patch } : i)) }
   async function savePurchase(confirm: boolean) {
@@ -89,13 +91,23 @@ export default function ComprasPage() {
         <label>Fornecedor<input value={supplier} onChange={e => setSupplier(e.target.value)} placeholder="Nome do fornecedor" /></label>
         <label>Número da nota<input value={invoice} onChange={e => setInvoice(e.target.value)} placeholder="Opcional" /></label>
         <label>Data da compra<input type="date" value={date} onChange={e => setDate(e.target.value)} /></label>
-        <label style={{ gridColumn: '1 / -1' }}>Anexar nota fiscal (PDF ou imagem)<input type="file" accept="application/pdf,image/*" onChange={e => setAttachment(e.target.files?.[0] ?? null)} /></label>
+        <label style={{ gridColumn: '1 / -1' }}>Anexar nota fiscal (PDF, JPG, PNG ou WEBP; até 15 MB)
+          <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" onChange={e => setAttachment(e.target.files?.[0] ?? null)} />
+          {attachment && <span className="form-hint">Arquivo selecionado: {attachment.name} ({(attachment.size / 1024 / 1024).toFixed(2)} MB) <button type="button" className="text-button" onClick={() => setAttachment(null)}>Remover anexo</button></span>}
+        </label>
       </div>
-      <div className="toolbar" style={{ marginTop: 18 }}><div className="search-field"><Search size={16}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar produto por nome ou SKU..." /></div></div>
-      {query && <div className="table-wrap"><table className="data-table"><tbody>{matches.map(p => <tr key={p.id}><td><strong>{p.name}</strong><small>{p.sku || 'Sem SKU'}</small></td><td>{money(Number(p.cost_price))}</td><td><button className="secondary-button" onClick={() => addProduct(p)}><Plus size={14}/> Adicionar</button></td></tr>)}</tbody></table>{!matches.length && <div className="table-empty">Nenhum produto encontrado.</div>}</div>}
+      <div className="toolbar" style={{ marginTop: 18 }}>
+        <div className="search-field"><Search size={16}/><input value={query} onChange={e => { setQuery(e.target.value); setSelectedProductId('') }} placeholder="Filtrar produtos por nome ou SKU..." /></div>
+        <select aria-label="Selecionar produto para adicionar à compra" value={selectedProductId} onChange={e => setSelectedProductId(e.target.value)} style={{ minWidth: 240, flex: 1 }}>
+          <option value="">Selecione um produto ({matches.length} encontrados)</option>
+          {matches.map(p => <option key={p.id} value={p.id}>{p.name}{p.sku ? ` — ${p.sku}` : ''} · ${money(Number(p.cost_price))}</option>)}
+        </select>
+        <button type="button" className="secondary-button" disabled={!selectedProductId} onClick={() => { const product = products.find(p => p.id === selectedProductId); if (product) addProduct(product) }}><Plus size={14}/> Adicionar produto</button>
+      </div>
+      {query && !matches.length && <div className="table-empty">Nenhum produto ativo encontrado para essa busca.</div>}
       <div className="table-wrap" style={{ marginTop: 15 }}><table className="data-table"><thead><tr><th>Produto</th><th>Qtd.</th><th>Custo unitário</th><th>Subtotal</th><th>Atualizar custo?</th><th></th></tr></thead><tbody>{items.map(i => <tr key={i.product_id}><td><strong>{i.name}</strong><small>Custo atual: {money(i.previous_cost)}</small></td><td><input aria-label="Quantidade" type="number" min="1" step="1" value={i.quantity} style={{ width: 75 }} onChange={e => changeItem(i.product_id, { quantity: Number(e.target.value) })}/></td><td><input aria-label="Custo unitário" type="number" min="0" step="0.01" value={i.unit_cost} style={{ width: 110 }} onChange={e => changeItem(i.product_id, { unit_cost: Number(e.target.value) })}/></td><td>{money(i.quantity * i.unit_cost)}</td><td><input type="checkbox" checked={i.update_cost} onChange={e => changeItem(i.product_id, { update_cost: e.target.checked })}/></td><td><button className="icon-button danger-action" title="Remover" onClick={() => setItems(old => old.filter(x => x.product_id !== i.product_id))}><Trash2 size={15}/></button></td></tr>)}</tbody></table>{!items.length && <div className="table-empty"><strong>Nenhum produto adicionado</strong><span>Use a busca acima para incluir os itens da compra.</span></div>}</div>
       <div className="pdv-total"><span>Total da compra</span><strong>{money(total)}</strong></div>
-      <div className="form-actions"><button className="secondary-button" disabled={!allowed || saving || !items.length} onClick={() => void savePurchase(false)}><Save size={15}/> Salvar rascunho</button><button className="primary-button" disabled={!allowed || saving || !items.length} onClick={() => { if (window.confirm('Confirmar a compra e registrar a entrada dos produtos no estoque?')) void savePurchase(true) }}><CheckCircle size={15}/> {saving ? 'Salvando…' : 'Salvar e confirmar'}</button></div>
+      <div className="form-actions"><button type="button" className="secondary-button" disabled={!allowed || saving || !items.length} onClick={() => void savePurchase(false)}><Save size={15}/> Salvar rascunho</button><button type="button" className="primary-button" disabled={!allowed || saving || !items.length} onClick={() => { if (window.confirm('Confirmar a compra e registrar a entrada dos produtos no estoque?')) void savePurchase(true) }}><CheckCircle size={15}/> {saving ? 'Salvando…' : 'Salvar e confirmar'}</button></div>
       <p className="form-hint">Rascunhos não alteram o estoque. Marque “Atualizar custo?” somente quando aprovar o novo custo do produto. A confirmação registra a entrada uma única vez.</p>
     </section>
     <section className="panel"><div className="panel-heading"><div><h2>Histórico de compras</h2><p>Últimas 100 compras registradas.</p></div></div>{loading ? <div className="table-empty">Carregando…</div> : <div className="table-wrap"><table className="data-table"><thead><tr><th>Data</th><th>Fornecedor</th><th>Nota</th><th>Total</th><th>Status</th><th>Ação</th></tr></thead><tbody>{purchases.map(p => <tr key={p.id}><td>{new Date(`${p.purchased_at}T12:00:00`).toLocaleDateString('pt-BR')}</td><td>{p.supplier_name || '—'}</td><td>{p.invoice_number || '—'}</td><td>{money(Number(p.total))}</td><td><span className={`status-pill ${p.status === 'confirmada' ? 'success' : 'warning'}`}>{p.status}</span></td><td>{p.status !== 'confirmada' && allowed ? <button className="secondary-button" disabled={saving} onClick={() => void confirmExisting(p.id)}>Confirmar</button> : '—'}</td></tr>)}</tbody></table>{!purchases.length && <div className="table-empty">Nenhuma compra cadastrada.</div>}</div>}</section>
