@@ -17,6 +17,7 @@ const dateTime = (v: string) => new Date(v).toLocaleString('pt-BR', { dateStyle:
 
 const escapeHtml = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char] as string))
 function printOrderTicket(order: Order, target: Window) {
+  target.onload = () => { target.focus(); window.setTimeout(() => target.print(), 500) }
   const address = order.address_snapshot
     ? [order.address_snapshot.street, order.address_snapshot.number, order.address_snapshot.district, order.address_snapshot.city, order.address_snapshot.cep, order.address_snapshot.extra].filter(Boolean).join(', ')
     : ''
@@ -157,24 +158,66 @@ export default function DeliveryPage() {
     setNotice(command==='complete'&&data?.sale_id?'Pedido concluído e venda registrada. Estoque atualizado conforme o controle dos produtos.':'Pedido atualizado: '+(labels[data?.status]||data?.status||'OK'))
     await load()
   }
+  function openOrderPrint(order: Order) {
+    const printTarget = window.open('', '_blank', 'width=420,height=720')
+    if (!printTarget) {
+      setError('O navegador bloqueou a janela da comanda. Permita pop-ups para o Gestão e tente novamente.')
+      return false
+    }
+    try {
+      printOrderTicket(order, printTarget)
+      setError('')
+      setNotice('Comanda aberta para impressão. Confirme a impressora POS58 e o tamanho de papel 58 mm.')
+      return true
+    } catch (err) {
+      if (!printTarget.closed) printTarget.close()
+      setError('Não foi possível preparar a comanda para impressão: ' + (err instanceof Error ? err.message : String(err)))
+      return false
+    }
+  }
+  async function acceptOrder(order: Order) {
+    const db=supabase as any
+    if(!db||busy===order.id)return
+    // A janela é aberta diretamente no clique para evitar bloqueio de pop-up.
+    const printTarget=window.open('', '_blank', 'width=420,height=720')
+    if(!printTarget) {
+      setError('O navegador bloqueou a janela de impressão. Permita pop-ups para este site antes de aceitar o pedido.')
+      return
+    }
+    setBusy(order.id);setError('');setNotice('')
+    const {error:acceptErr}=await db.rpc('manage_delivery_order',{p_order_id:order.id,p_action:'accept',p_reason:null})
+    setBusy(null)
+    if(acceptErr) {
+      if(!printTarget.closed)printTarget.close()
+      setError('Não foi possível aceitar o pedido: '+acceptErr.message)
+      return
+    }
+    const printed=openOrderPrintInWindow(order,printTarget)
+    setNotice(printed
+      ? 'Pedido aceito. Comanda enviada à janela de impressão; confirme a impressão na POS58.'
+      : 'Pedido aceito, mas a janela de impressão não foi concluída. Use “Imprimir comanda” para tentar novamente.')
+    await load()
+  }
   async function startPreparation(order:Order) {
     const db=supabase as any
-    if(!db)return
+    if(!db||busy===order.id)return
     setBusy(order.id);setError('');setNotice('')
-    // Abrir a janela durante o clique do operador evita o bloqueio de pop-up.
-    const printTarget=order.status==='recebido'?window.open('', '_blank', 'width=420,height=720'):null
-    let acceptedNow=false
-    if(order.status==='recebido'){
-      const {error:acceptErr}=await db.rpc('manage_delivery_order',{p_order_id:order.id,p_action:'accept',p_reason:null})
-      if(acceptErr){if(printTarget&&!printTarget.closed)printTarget.close();setBusy(null);setError('Não foi possível aceitar o pedido: '+acceptErr.message);return}
-      acceptedNow=true
-      if(printTarget&&!printTarget.closed)printOrderTicket(order,printTarget)
-    }
     const {data,error:prepErr}=await db.rpc('manage_delivery_order',{p_order_id:order.id,p_action:'preparing',p_reason:null})
     setBusy(null)
-    if(prepErr){setError((acceptedNow?'Pedido aceito e comanda enviada para impressão, mas ':'')+'não foi possível iniciar a preparação: '+prepErr.message);await load();return}
-    setNotice((acceptedNow?'Pedido aceito; comanda enviada para impressão. ':'')+'Pedido enviado para preparação: '+(labels[data?.status]||data?.status||'OK')+(acceptedNow&&!printTarget?' (o navegador bloqueou a janela de impressão; permita pop-ups para imprimir automaticamente).':''))
+    if(prepErr){setError('Não foi possível iniciar a preparação: '+prepErr.message);await load();return}
+    setNotice('Pedido enviado para preparação: '+(labels[data?.status]||data?.status||'OK'))
     await load()
+  }
+  function openOrderPrintInWindow(order: Order, printTarget: Window) {
+    try {
+      printOrderTicket(order, printTarget)
+      setError('')
+      return true
+    } catch (err) {
+      if (!printTarget.closed) printTarget.close()
+      setError('Pedido aceito, mas não foi possível preparar a impressão: ' + (err instanceof Error ? err.message : String(err)))
+      return false
+    }
   }
   const canOperate=role==='admin'||role==='caixa'
   const canPay=role==='admin'||role==='caixa'||role==='financeiro'
@@ -195,8 +238,8 @@ export default function DeliveryPage() {
       {canPay&&o.payment_status==='pendente'&&!['rejeitado','cancelado'].includes(o.status)&&<div className="delivery-actions"><button className="secondary-button" disabled={busy===o.id} onClick={async()=>{if(!window.confirm('Confirma que o dinheiro/Pix/cartão foi realmente recebido? Esta ação libera a conclusão da venda.'))return;const db=supabase as any;setBusy(o.id);const {error:err}=await db.rpc('set_delivery_payment_status',{p_order_id:o.id,p_payment_status:'confirmado',p_note:'Recebimento confirmado pela equipe.'});setBusy(null);if(err)setError(err.message);else{setNotice('Recebimento confirmado.');await load()}}}>Confirmar pagamento recebido</button></div>}
       {o.sale_id&&<p className="delivery-payment">Venda vinculada: {o.sale_id}</p>}
       {canOperate&&<div className="delivery-actions">
-        {o.status==='recebido'&&<><span className="status-pill warning">Comanda criada · aguardando separação</span><button className="primary-button" disabled={busy===o.id} onClick={()=>void startPreparation(o)}>Iniciar preparação</button><button className="secondary-button danger-action" disabled={busy===o.id} onClick={()=>{const reason=window.prompt('Motivo do cancelamento/rejeição:');if(reason?.trim())void action(o,'reject',reason)}}>Rejeitar</button></>}
-        {o.status==='aceito'&&<button className="primary-button" disabled={busy===o.id} onClick={()=>void startPreparation(o)}>Iniciar preparação</button>}
+        {o.status==='recebido'&&<><span className="status-pill warning">Aguardando aceite</span><button className="primary-button" disabled={busy===o.id} onClick={()=>void acceptOrder(o)}>Aceitar e imprimir comanda</button><button className="secondary-button danger-action" disabled={busy===o.id} onClick={()=>{const reason=window.prompt('Motivo do cancelamento/rejeição:');if(reason?.trim())void action(o,'reject',reason)}}>Rejeitar</button></>}
+        {o.status==='aceito'&&<><button className="secondary-button" onClick={()=>void openOrderPrint(o)}>Imprimir comanda</button><button className="primary-button" disabled={busy===o.id} onClick={()=>void startPreparation(o)}>Iniciar preparação</button></>}
         {o.status==='em_preparacao'&&o.fulfillment_type==='entrega'&&<button className="primary-button" disabled={busy===o.id} onClick={()=>void action(o,'out_for_delivery')}>Saiu para entrega</button>}
         {o.status==='em_preparacao'&&o.fulfillment_type==='retirada'&&<button className="primary-button" disabled={busy===o.id} onClick={()=>void action(o,'ready_for_pickup')}>Pronto para retirada</button>}
         {['saiu_entrega','pronto_retirada'].includes(o.status)&&<button className="primary-button" disabled={busy===o.id||o.payment_status!=='confirmado'} title={o.payment_status!=='confirmado'?'Confirme o recebimento antes de concluir':''} onClick={()=>void action(o,'complete')}>Concluir e registrar venda</button>}
