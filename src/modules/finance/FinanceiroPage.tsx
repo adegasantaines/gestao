@@ -3,7 +3,7 @@ import { Plus, RefreshCw, Wallet, TrendingUp, TrendingDown, ReceiptText } from '
 import { useAuth } from '../../auth/AuthProvider'
 import { supabase } from '../../lib/supabase'
 
-type Sale = { id: string; number: number; total: number; payment_method: string; created_at: string; status: string }
+type Sale = { id: string; number: number; total: number; service_fee: number; payment_method: string; created_at: string; status: string }
 type Purchase = { id: string; supplier_name: string | null; total: number; purchased_at: string; status: string }
 type Expense = { id: string; description: string; category: string; amount: number; due_date: string; paid_at: string | null; created_at: string }
 const db = supabase as any
@@ -28,7 +28,7 @@ export default function FinanceiroPage() {
     if (!db) { setError('Supabase não está configurado.'); setLoading(false); return }
     setLoading(true); setError('')
     const [s, p, e] = await Promise.all([
-      db.from('sales').select('id,number,total,payment_method,created_at,status').eq('status', 'concluida').order('created_at', { ascending: false }).limit(500),
+      db.from('sales').select('id,number,total,service_fee,payment_method,created_at,status').eq('status', 'concluida').order('created_at', { ascending: false }).limit(500),
       db.from('purchases').select('id,supplier_name,total,purchased_at,status').eq('status', 'confirmada').order('purchased_at', { ascending: false }).limit(500),
       db.from('finance_expenses').select('id,description,category,amount,due_date,paid_at,created_at').order('created_at', { ascending: false }).limit(500)
     ])
@@ -39,6 +39,7 @@ export default function FinanceiroPage() {
   }, [])
   useEffect(() => { void load() }, [load])
   const revenue = useMemo(() => sales.reduce((a, x) => a + Number(x.total), 0), [sales])
+  const serviceFees = useMemo(() => sales.reduce((a, x) => a + Number(x.service_fee || 0), 0), [sales])
   const purchasesTotal = useMemo(() => purchases.reduce((a, x) => a + Number(x.total), 0), [purchases])
   const expensesTotal = useMemo(() => expenses.reduce((a, x) => a + Number(x.amount), 0), [expenses])
   const paidExpenses = useMemo(() => expenses.filter(x => x.paid_at).reduce((a, x) => a + Number(x.amount), 0), [expenses])
@@ -62,6 +63,7 @@ export default function FinanceiroPage() {
     {error && <div className="form-error page-alert">{error}</div>}{notice && <div className="success-message page-alert">{notice}</div>}
     <div className="stats-grid">
       <section className="stat-card"><div><span>Receita de vendas</span><TrendingUp size={18}/></div><strong>{money(revenue)}</strong><small>Vendas concluídas carregadas</small></section>
+      <section className="stat-card"><div><span>Reserva de serviço</span><Wallet size={18}/></div><strong>{money(serviceFees)}</strong><small>Taxas de serviço dos pedidos concluídos</small></section>
       <section className="stat-card"><div><span>Compras recebidas</span><ReceiptText size={18}/></div><strong>{money(purchasesTotal)}</strong><small>Compras confirmadas</small></section>
       <section className="stat-card"><div><span>Despesas cadastradas</span><TrendingDown size={18}/></div><strong>{money(expensesTotal)}</strong><small>Pagas e pendentes</small></section>
       <section className="stat-card"><div><span>Resultado acumulado</span><Wallet size={18}/></div><strong>{money(result)}</strong><small>Vendas menos compras e despesas</small></section>
