@@ -81,6 +81,25 @@ export default function DeliveryPage() {
       }).subscribe()
     return ()=>{void db.removeChannel(channel)}
   },[load,soundEnabled])
+  function testPrinter() {
+    const printWindow = window.open('', '_blank', 'width=420,height=640')
+    if (!printWindow) { setError('O navegador bloqueou a janela de impressão. Permita pop-ups para este site e tente novamente.'); return }
+    const now = new Date().toLocaleString('pt-BR')
+    printWindow.document.open()
+    printWindow.document.write([
+      '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Teste de impressora</title>',
+      '<style>@page{size:58mm auto;margin:3mm}*{box-sizing:border-box}body{width:52mm;margin:0 auto;color:#000;font:12px/1.35 Arial,sans-serif}.center{text-align:center}.line{border-top:1px dashed #000;margin:9px 0}h1{font-size:16px;margin:5px 0}h2{font-size:13px;margin:8px 0 3px}.big{font-size:18px;font-weight:700;letter-spacing:1px}.small{font-size:10px}</style></head><body>',
+      '<div class="center"><h1>ADEGA SANTA INÊS</h1><p class="big">TESTE DE IMPRESSORA</p></div>',
+      '<div class="line"></div><p><b>Impressora:</b> térmica 58 mm</p><p><b>Setor:</b> Delivery / Gestão</p><p><b>Data:</b> ', now, '</p>',
+      '<div class="line"></div><div class="center"><h2>TESTE DE TEXTO</h2><p>ABCDEFGHIJKLMNOPQRSTUVWXYZ</p><p>0123456789</p><p>Á É Í Ó Ú Ã Õ Ç</p></div>',
+      '<div class="line"></div><p>Se este comprovante foi impresso com texto legível e alinhado, a comunicação básica com a impressora está funcionando.</p>',
+      '<div class="line"></div><p class="center"><b>FIM DO TESTE</b></p><p class="center small">Adega Santa Inês</p>',
+      '<script>window.onload=function(){setTimeout(function(){window.focus();window.print()},250)};<\/script></body></html>'
+    ].join(''))
+    printWindow.document.close()
+    setError('')
+    setNotice('Teste preparado. Na janela de impressão, selecione POS58 Printer (2) / USB002 e confirme a impressão.')
+  }
   async function toggleDelivery() {
     const db=supabase as any
     if(!db||role!=='admin'||deliverySaving)return
@@ -106,7 +125,7 @@ export default function DeliveryPage() {
   const canPay=role==='admin'||role==='caixa'||role==='financeiro'
   const visible=orders.filter(o=>filter==='todos'?true:filter==='ativos'?!['concluido','rejeitado','cancelado'].includes(o.status):o.status===filter)
   return <>
-    <div className="page-heading"><div><span className="eyebrow">OPERAÇÃO</span><h1>Pedidos do Delivery</h1><p>Pedidos do site registrados no Supabase. A comanda entra automaticamente na preparação; confira disponibilidade e pagamento antes de concluir.</p><div className="form-warning page-alert">Operação supervisionada: confira fisicamente os produtos antes de aceitar. O controle automático de estoque ainda não está ativado para os produtos cadastrados. Confirme o pagamento somente depois de recebê-lo.</div></div><div className="product-heading-actions"><button className="secondary-button" onClick={()=>{setSoundEnabled(true);setNewOrderAlert(false);try{const A=(window as any).AudioContext||(window as any).webkitAudioContext;if(A){const x=new A();const o=x.createOscillator();o.connect(x.destination);o.start();o.stop(x.currentTime+0.12);o.onended=()=>void x.close()}}catch{};if('Notification' in window&&Notification.permission==='default')void Notification.requestPermission()}}>{soundEnabled?'Alerta sonoro ativado':'Ativar alerta sonoro'}</button>{role==='admin'&&<button className={`delivery-master-toggle ${deliveryEnabled?'is-on':'is-off'}`} onClick={()=>void toggleDelivery()} disabled={deliverySaving}><Bike size={17}/>{deliverySaving?'Atualizando…':deliveryEnabled?'Delivery ligado':'Delivery desligado'}</button>}<button className="secondary-button" onClick={()=>void load()} disabled={loading}>↻ Atualizar</button></div></div>
+    <div className="page-heading"><div><span className="eyebrow">OPERAÇÃO</span><h1>Pedidos do Delivery</h1><p>Pedidos do site registrados no Supabase. A comanda entra automaticamente na preparação; confira disponibilidade e pagamento antes de concluir.</p><div className="form-warning page-alert">Operação supervisionada: confira fisicamente os produtos antes de aceitar. O controle automático de estoque ainda não está ativado para os produtos cadastrados. Confirme o pagamento somente depois de recebê-lo.</div></div><div className="product-heading-actions"><button className="secondary-button" onClick={()=>{setSoundEnabled(true);setNewOrderAlert(false);try{const A=(window as any).AudioContext||(window as any).webkitAudioContext;if(A){const x=new A();const o=x.createOscillator();o.connect(x.destination);o.start();o.stop(x.currentTime+0.12);o.onended=()=>void x.close()}}catch{};if('Notification' in window&&Notification.permission==='default')void Notification.requestPermission()}}>{soundEnabled?'Alerta sonoro ativado':'Ativar alerta sonoro'}</button><button className="secondary-button" onClick={testPrinter}>Teste de impressora</button>{role==='admin'&&<button className={`delivery-master-toggle ${deliveryEnabled?'is-on':'is-off'}`} onClick={()=>void toggleDelivery()} disabled={deliverySaving}><Bike size={17}/>{deliverySaving?'Atualizando…':deliveryEnabled?'Delivery ligado':'Delivery desligado'}</button>}<button className="secondary-button" onClick={()=>void load()} disabled={loading}>↻ Atualizar</button></div></div>
     <div className="delivery-summary"><div><strong>{orders.filter(o=>o.status==='recebido').length}</strong><span>Aguardando</span></div><div><strong>{orders.filter(o=>['aceito','em_preparacao','saiu_entrega','pronto_retirada'].includes(o.status)).length}</strong><span>Em andamento</span></div><div><strong>{orders.filter(o=>o.status==='concluido').length}</strong><span>Concluídos</span></div></div>
     {newOrderAlert&&<div className="success-message page-alert">Novo pedido recebido! Confira a lista de pedidos.</div>}<div className="toolbar"><select value={filter} onChange={e=>setFilter(e.target.value)} aria-label="Filtrar pedidos"><option value="ativos">Pedidos em aberto</option><option value="recebido">Aguardando conferência</option><option value="aceito">Aceitos</option><option value="em_preparacao">Em preparação</option><option value="saiu_entrega">Saiu para entrega</option><option value="pronto_retirada">Prontos para retirada</option><option value="concluido">Concluídos</option><option value="todos">Todos</option></select></div>
     {error&&<div className="form-error page-alert">{error}</div>}{notice&&<div className="success-message page-alert">{notice}</div>}
