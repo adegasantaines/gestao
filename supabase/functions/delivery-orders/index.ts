@@ -9,6 +9,7 @@ const HEADERS = {
   'Vary': 'Origin',
 };
 const DELIVERY_FEE = 7;
+const SERVICE_FEE = 0.99;
 
 function response(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -127,7 +128,8 @@ Deno.serve(async (req) => {
     });
     const subtotal = Math.round(itemRows.reduce((sum: number, item: any) => sum + item.quantity * item.unit_price, 0) * 100) / 100;
     const fee = fulfillment === 'entrega' ? DELIVERY_FEE : 0;
-    const total = Math.round((subtotal + fee) * 100) / 100;
+    const serviceFee = SERVICE_FEE;
+    const total = Math.round((subtotal + fee + serviceFee) * 100) / 100;
 
     const payload = {
       source: 'site',
@@ -145,7 +147,7 @@ Deno.serve(async (req) => {
       source: 'site', external_order_id: externalId, customer_name: customer,
       customer_phone: phone, fulfillment_type: fulfillment, status: 'recebido',
       payment_method: payment, payment_status: 'pendente',
-      subtotal, delivery_fee: fee, total,
+      subtotal, delivery_fee: fee, service_fee: serviceFee, total,
       address_snapshot: address, notes, payload,
     }).select('id,status,total').single();
     if (orderError) {
