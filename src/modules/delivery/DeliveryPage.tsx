@@ -17,7 +17,14 @@ const dateTime = (v: string) => new Date(v).toLocaleString('pt-BR', { dateStyle:
 
 const escapeHtml = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char] as string))
 function printOrderTicket(order: Order, target: Window) {
-  target.onload = () => { target.focus(); window.setTimeout(() => target.print(), 500) }
+  let printStarted = false
+  const printOnce = () => {
+    if (printStarted || target.closed) return
+    printStarted = true
+    target.focus()
+    target.print()
+  }
+  target.onload = () => window.setTimeout(printOnce, 300)
   const address = order.address_snapshot
     ? [order.address_snapshot.street, order.address_snapshot.number, order.address_snapshot.district, order.address_snapshot.city, order.address_snapshot.cep, order.address_snapshot.extra].filter(Boolean).join(', ')
     : ''
@@ -44,6 +51,8 @@ function printOrderTicket(order: Order, target: Window) {
     <div class="line"></div><div class="center muted">Conferir os itens antes de preparar.</div>
   </body></html>`)
   target.document.close()
+  // Fallback caso o navegador não dispare o evento load da janela de impressão.
+  window.setTimeout(printOnce, 1200)
 }
 const labels: Record<string,string> = { recebido:'Aguardando conferência',aceito:'Aceito',em_preparacao:'Em preparação',saiu_entrega:'Saiu para entrega',pronto_retirada:'Pronto para retirada',concluido:'Concluído',rejeitado:'Rejeitado',cancelado:'Cancelado' }
 
@@ -60,6 +69,7 @@ export default function DeliveryPage() {
   const audioContextRef = useRef<AudioContext | null>(null)
   const soundEnabledRef = useRef(false)
   const knownOrderIdsRef = useRef<Set<string> | null>(null)
+  const pageOpenedAtRef = useRef(Date.now())
   const [deliveryEnabled,setDeliveryEnabled] = useState(true)
   const [deliverySaving,setDeliverySaving] = useState(false)
   const alertForNewOrder = useCallback(() => {
@@ -110,6 +120,9 @@ export default function DeliveryPage() {
       const nextOrders = (data||[]).map((o:any)=>({...o,items:o.delivery_order_items||[]}))
       const nextIds = new Set<string>(nextOrders.map((o:Order)=>o.id))
       if (knownOrderIdsRef.current === null) {
+        // Inclui pedidos que chegaram durante o carregamento inicial da tela.
+        const arrivedDuringStartup = nextOrders.filter((o:Order)=>o.status==='recebido' && Date.parse(o.created_at)>=pageOpenedAtRef.current)
+        if (arrivedDuringStartup.length > 0) alertForNewOrder()
         knownOrderIdsRef.current = nextIds
       } else {
         const arrived = nextOrders.filter((o:Order)=>o.status==='recebido' && !knownOrderIdsRef.current?.has(o.id))
