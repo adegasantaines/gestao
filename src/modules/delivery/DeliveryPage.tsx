@@ -56,6 +56,40 @@ function printOrderTicket(order: Order, target: Window) {
 }
 const labels: Record<string,string> = { recebido:'Aguardando conferência',aceito:'Aceito',em_preparacao:'Em preparação',saiu_entrega:'Saiu para entrega',pronto_retirada:'Pronto para retirada',concluido:'Concluído',rejeitado:'Rejeitado',cancelado:'Cancelado' }
 
+function playNewOrderSound(ctx: AudioContext) {
+  if (ctx.state === 'suspended') void ctx.resume()
+  const master = ctx.createGain()
+  master.gain.setValueAtTime(0.88, ctx.currentTime)
+  master.connect(ctx.destination)
+  // Alerta curto, agudo e em duas chamadas para ser percebido no ambiente da loja.
+  const notes = [
+    { at: 0, freq: 784 }, { at: 0.20, freq: 1175 },
+    { at: 0.48, freq: 932 }, { at: 0.68, freq: 1397 },
+    { at: 1.02, freq: 784 }, { at: 1.22, freq: 1175 },
+    { at: 1.50, freq: 932 }, { at: 1.70, freq: 1568 }
+  ]
+  notes.forEach(({ at, freq }, index) => {
+    const start = ctx.currentTime + at
+    const tone = ctx.createOscillator()
+    const overtone = ctx.createOscillator()
+    const gain = ctx.createGain()
+    tone.type = 'triangle'
+    tone.frequency.setValueAtTime(freq, start)
+    overtone.type = 'square'
+    overtone.frequency.setValueAtTime(freq * 1.5, start)
+    gain.gain.setValueAtTime(0.0001, start)
+    gain.gain.exponentialRampToValueAtTime(0.42, start + 0.018)
+    gain.gain.setValueAtTime(0.42, start + 0.12)
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.23)
+    tone.connect(gain)
+    overtone.connect(gain)
+    gain.connect(master)
+    tone.start(start); overtone.start(start)
+    tone.stop(start + 0.25); overtone.stop(start + 0.25)
+    if (index === notes.length - 1) tone.onended = () => master.disconnect()
+  })
+}
+
 export default function DeliveryPage() {
   const { role } = useAuth()
   const [orders,setOrders] = useState<Order[]>([])
@@ -77,25 +111,7 @@ export default function DeliveryPage() {
     if (soundEnabledRef.current) {
       try {
         const ctx = audioContextRef.current
-        if (ctx) {
-          if (ctx.state === 'suspended') void ctx.resume()
-          const master = ctx.createGain()
-          master.gain.value = 0.35
-          master.connect(ctx.destination)
-          ;[0, 0.45, 0.9].forEach((offset, index) => {
-            const oscillator = ctx.createOscillator()
-            const gain = ctx.createGain()
-            oscillator.type = 'sine'
-            oscillator.frequency.value = index % 2 === 0 ? 880 : 1175
-            gain.gain.setValueAtTime(0.0001, ctx.currentTime + offset)
-            gain.gain.exponentialRampToValueAtTime(0.35, ctx.currentTime + offset + 0.025)
-            gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + offset + 0.28)
-            oscillator.connect(gain); gain.connect(master)
-            oscillator.start(ctx.currentTime + offset)
-            oscillator.stop(ctx.currentTime + offset + 0.3)
-            if (index === 2) oscillator.onended = () => master.disconnect()
-          })
-        }
+        if (ctx) playNewOrderSound(ctx)
       } catch (audioError) {
         console.warn('[Delivery] Não foi possível reproduzir o alerta sonoro.', audioError)
       }
@@ -258,7 +274,7 @@ export default function DeliveryPage() {
   const canPay=role==='admin'||role==='caixa'||role==='financeiro'
   const visible=orders.filter(o=>filter==='todos'?true:filter==='ativos'?!['concluido','rejeitado','cancelado'].includes(o.status):o.status===filter)
   return <>
-    <div className="page-heading"><div><span className="eyebrow">OPERAÇÃO</span><h1>Pedidos do Delivery</h1><p>Pedidos do site registrados no Supabase. A comanda entra automaticamente na preparação; confira disponibilidade e pagamento antes de concluir.</p><div className="form-warning page-alert">Atenção: o estoque cadastrado é provisório (50 unidades por produto ativo) e precisa ser conferido com a quantidade física antes de aceitar pedidos. Confirme o pagamento somente depois de recebê-lo.</div></div><div className="product-heading-actions"><button className="secondary-button" onClick={async()=>{setNewOrderAlert(false);try{const A=(window as any).AudioContext||(window as any).webkitAudioContext;if(!A)throw new Error('Áudio não disponível neste navegador.');const x=audioContextRef.current??new A();audioContextRef.current=x;if(x.state==='suspended')await x.resume();const o=x.createOscillator();const g=x.createGain();o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(0.0001,x.currentTime);g.gain.exponentialRampToValueAtTime(0.25,x.currentTime+0.03);g.gain.exponentialRampToValueAtTime(0.0001,x.currentTime+0.35);o.connect(g);g.connect(x.destination);o.start();o.stop(x.currentTime+0.36);soundEnabledRef.current=true;setSoundEnabled(true)}catch{setError('O navegador não liberou o áudio. Toque novamente para ativar o som.')}if('Notification' in window&&Notification.permission==='default'){const permission=await Notification.requestPermission();if(permission!=='granted')setNotice('Som ativado. As notificações do navegador não foram autorizadas.')}else if(!('Notification' in window)){setNotice('Som ativado. Este navegador não oferece notificações nesta janela.')}}}>{soundEnabled?'Som ativado · testar':'Ativar e testar som'}</button><button className="secondary-button" onClick={testPrinter}>Teste de impressora</button>{role==='admin'&&<button className={`delivery-master-toggle ${deliveryEnabled?'is-on':'is-off'}`} onClick={()=>void toggleDelivery()} disabled={deliverySaving}><Bike size={17}/>{deliverySaving?'Atualizando…':deliveryEnabled?'Delivery ligado':'Delivery desligado'}</button>}<button className="secondary-button" onClick={()=>void load()} disabled={loading}>↻ Atualizar</button></div></div>
+    <div className="page-heading"><div><span className="eyebrow">OPERAÇÃO</span><h1>Pedidos do Delivery</h1><p>Pedidos do site registrados no Supabase. A comanda entra automaticamente na preparação; confira disponibilidade e pagamento antes de concluir.</p><div className="form-warning page-alert">Atenção: o estoque cadastrado é provisório (50 unidades por produto ativo) e precisa ser conferido com a quantidade física antes de aceitar pedidos. Confirme o pagamento somente depois de recebê-lo.</div></div><div className="product-heading-actions"><button className="secondary-button" onClick={async()=>{setNewOrderAlert(false);try{const A=(window as any).AudioContext||(window as any).webkitAudioContext;if(!A)throw new Error('Áudio não disponível neste navegador.');const x=audioContextRef.current??new A();audioContextRef.current=x;if(x.state==='suspended')await x.resume();playNewOrderSound(x);soundEnabledRef.current=true;setSoundEnabled(true)}catch{setError('O navegador não liberou o áudio. Toque novamente para ativar o som.')}if('Notification' in window&&Notification.permission==='default'){const permission=await Notification.requestPermission();if(permission!=='granted')setNotice('Som ativado. As notificações do navegador não foram autorizadas.')}else if(!('Notification' in window)){setNotice('Som ativado. Este navegador não oferece notificações nesta janela.')}}}>{soundEnabled?'Som ativado · testar':'Ativar e testar som'}</button><button className="secondary-button" onClick={testPrinter}>Teste de impressora</button>{role==='admin'&&<button className={`delivery-master-toggle ${deliveryEnabled?'is-on':'is-off'}`} onClick={()=>void toggleDelivery()} disabled={deliverySaving}><Bike size={17}/>{deliverySaving?'Atualizando…':deliveryEnabled?'Delivery ligado':'Delivery desligado'}</button>}<button className="secondary-button" onClick={()=>void load()} disabled={loading}>↻ Atualizar</button></div></div>
     <div className="delivery-summary"><div><strong>{orders.filter(o=>o.status==='recebido').length}</strong><span>Aguardando</span></div><div><strong>{orders.filter(o=>['aceito','em_preparacao','saiu_entrega','pronto_retirada'].includes(o.status)).length}</strong><span>Em andamento</span></div><div><strong>{orders.filter(o=>o.status==='concluido').length}</strong><span>Concluídos</span></div></div>
     {newOrderAlert&&<div className="success-message page-alert">Novo pedido recebido! Confira a lista de pedidos.</div>}<div className="toolbar"><select value={filter} onChange={e=>setFilter(e.target.value)} aria-label="Filtrar pedidos"><option value="ativos">Pedidos em aberto</option><option value="recebido">Aguardando conferência</option><option value="aceito">Aceitos</option><option value="em_preparacao">Em preparação</option><option value="saiu_entrega">Saiu para entrega</option><option value="pronto_retirada">Prontos para retirada</option><option value="concluido">Concluídos</option><option value="todos">Todos</option></select></div>
     {error&&<div className="form-error page-alert">{error}</div>}{notice&&<div className="success-message page-alert">{notice}</div>}
