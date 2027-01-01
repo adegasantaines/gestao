@@ -484,3 +484,20 @@ button:disabled{cursor:not-allowed;opacity:.58}
 @media(prefers-reduced-motion:reduce) {
   :root:not([data-theme="dark"]) *, :root:not([data-theme="dark"]) *::before, :root:not([data-theme="dark"]) *::after { transition:none!important; }
 }
+
+
+/* Ajustes de legibilidade e conforto — revisão visual 2027-01 */
+@media(max-width:760px){
+  .sidebar nav a{font-size:12px;line-height:1.35;min-height:54px;padding-top:9px;padding-bottom:9px}
+  .page-heading p,.panel-heading p{font-size:13px;line-height:1.55}
+  .data-table td,.data-table td small,.product-table-cell small{font-size:12px;line-height:1.45}
+  .form-hint,.form-warning,.form-error,.success-message{font-size:12px;line-height:1.5}
+  .topbar-actions{row-gap:8px}
+}
+@media(max-width:380px){
+  .sidebar nav a{font-size:11px;min-height:50px}
+  .page-content{padding-left:12px;padding-right:12px}
+  .page-heading h1{font-size:23px;letter-spacing:-.45px}
+}
+/* Evita que conteúdo interno provoque rolagem horizontal acidental. */
+html,body{max-width:100%;overflow-x:clip}
