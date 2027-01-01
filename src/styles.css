@@ -501,3 +501,32 @@ button:disabled{cursor:not-allowed;opacity:.58}
 }
 /* Evita que conteúdo interno provoque rolagem horizontal acidental. */
 html,body{max-width:100%;overflow-x:clip}
+
+
+/* Relatórios: correção de largura, tabelas e estados vazios no mobile. */
+.dashboard-grid,
+.dashboard-grid > .panel,
+.dashboard-grid .table-wrap { min-width:0; max-width:100%; }
+.dashboard-grid { grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); }
+.dashboard-grid .table-wrap { width:100%; overflow-x:auto; overscroll-behavior-x:contain; }
+.dashboard-grid .data-table { width:100%; min-width:0; }
+.dashboard-grid .table-empty { min-height:104px; padding:18px 12px; text-align:center; white-space:normal; line-height:1.5; }
+@media(max-width:760px) {
+  .dashboard-grid { grid-template-columns:minmax(0,1fr); }
+  .dashboard-grid > .panel { width:100%; min-width:0; }
+  .dashboard-grid .panel-heading { gap:10px; flex-wrap:wrap; }
+  .dashboard-grid .panel-heading > div { min-width:0; flex:1 1 180px; }
+  .dashboard-grid .panel-heading .secondary-button { flex:0 0 auto; }
+  .dashboard-grid .table-wrap { display:block; width:100%; max-width:100%; }
+  .dashboard-grid .data-table { table-layout:auto; }
+  .dashboard-grid .data-table th,
+  .dashboard-grid .data-table td { white-space:normal; overflow-wrap:anywhere; padding-left:8px; padding-right:8px; }
+  .dashboard-grid .table-empty { min-height:88px; }
+  .dashboard-grid .form-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+  .dashboard-grid .form-grid > div { min-width:0; }
+  .dashboard-grid .form-grid strong { font-size:13px; }
+  .dashboard-grid .form-grid h2 { font-size:20px; overflow-wrap:anywhere; }
+}
+@media(max-width:380px) {
+  .dashboard-grid .form-grid { grid-template-columns:1fr; }
+}
