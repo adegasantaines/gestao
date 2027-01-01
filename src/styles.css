@@ -429,3 +429,58 @@ button:disabled{cursor:not-allowed;opacity:.58}
 .install-help .primary-button{width:100%}
 @media(max-width:760px){.install-app-button{min-height:34px;padding:0 9px;font-size:10px}.topbar{padding:0 12px}.topbar-actions{gap:7px}.topbar .user-email,.topbar .top-role{display:none}}
 @media(max-width:430px){.install-app-button span{display:inline}.install-app-button{gap:5px;padding:0 8px}.topbar-title strong{font-size:12px}.topbar-title .eyebrow{font-size:8px}}
+
+
+/* Refinamento visual 2026-12 — somente apresentação e experiência. */
+:root:not([data-theme="dark"]) {
+  --asi-page:#f4f6f8;
+  --asi-surface:#ffffff;
+  --asi-border:#e5e9ef;
+  --asi-text:#202938;
+  --asi-muted:#718096;
+}
+:root:not([data-theme="dark"]) body { background:var(--asi-page); color:var(--asi-text); }
+:root:not([data-theme="dark"]) .sidebar {
+  background:linear-gradient(180deg,#fff 0%,#fbfcfd 100%);
+  border-right:1px solid var(--asi-border);
+  box-shadow:5px 0 24px rgba(25,38,55,.035);
+}
+:root:not([data-theme="dark"]) .brand strong { color:#202938; }
+:root:not([data-theme="dark"]) .sidebar nav a { border:1px solid transparent; border-radius:12px; transition:background .18s ease,border-color .18s ease,transform .18s ease; }
+:root:not([data-theme="dark"]) .sidebar nav a:hover { background:#f3f6fa; border-color:#e8edf3; transform:translateX(2px); }
+:root:not([data-theme="dark"]) .sidebar nav a.active { background:#fff5df; border-color:#f1dfb7; color:#80570d; box-shadow:inset 3px 0 #e9ad2b; }
+:root:not([data-theme="dark"]) .topbar { background:rgba(255,255,255,.92); border-bottom:1px solid var(--asi-border); backdrop-filter:blur(14px); }
+:root:not([data-theme="dark"]) .page-content { color:var(--asi-text); }
+:root:not([data-theme="dark"]) .page-heading h1 { color:#202938; letter-spacing:-.8px; }
+:root:not([data-theme="dark"]) .page-heading p { color:var(--asi-muted); }
+:root:not([data-theme="dark"]) .metric-card,
+:root:not([data-theme="dark"]) .panel {
+  background:var(--asi-surface);
+  border:1px solid var(--asi-border);
+  border-radius:18px;
+  box-shadow:0 7px 24px rgba(27,39,55,.045);
+}
+:root:not([data-theme="dark"]) .metric-card { padding:21px; transition:transform .18s ease,box-shadow .18s ease; }
+:root:not([data-theme="dark"]) .metric-card:hover { transform:translateY(-2px); box-shadow:0 12px 28px rgba(27,39,55,.075); }
+:root:not([data-theme="dark"]) .metric-value { color:#202938; letter-spacing:-.8px; }
+:root:not([data-theme="dark"]) .metric-card small { color:#7b8797; }
+:root:not([data-theme="dark"]) .panel { padding:23px; }
+:root:not([data-theme="dark"]) input,
+:root:not([data-theme="dark"]) select,
+:root:not([data-theme="dark"]) textarea { border-radius:11px; }
+:root:not([data-theme="dark"]) button { transition:background .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease; }
+:root:not([data-theme="dark"]) button:focus-visible,
+:root:not([data-theme="dark"]) a:focus-visible,
+:root:not([data-theme="dark"]) input:focus-visible,
+:root:not([data-theme="dark"]) select:focus-visible,
+:root:not([data-theme="dark"]) textarea:focus-visible { outline:3px solid rgba(233,169,40,.35); outline-offset:2px; }
+@media(max-width:760px) {
+  :root:not([data-theme="dark"]) .sidebar { box-shadow:0 4px 18px rgba(25,38,55,.045); }
+  :root:not([data-theme="dark"]) .sidebar nav a { min-height:62px; border-radius:11px; }
+  :root:not([data-theme="dark"]) .page-content { padding:22px 14px; }
+  :root:not([data-theme="dark"]) .metric-card { padding:14px; border-radius:15px; }
+  :root:not([data-theme="dark"]) .panel { padding:16px; border-radius:15px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  :root:not([data-theme="dark"]) *, :root:not([data-theme="dark"]) *::before, :root:not([data-theme="dark"]) *::after { transition:none!important; }
+}
