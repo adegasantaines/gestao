@@ -27,7 +27,13 @@
 .data-table td strong,.data-table td small{display:block}
 .data-table td strong{color:#f0f3f8;font-weight:600}
 .data-table td small{color:#7f8da5;font-size:10px;margin-top:4px}
-.table-actions{display:flex;gap:5px}
+.table-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.table-action-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 11px;border:1px solid #40506a;border-radius:8px;background:#1b2940;color:#e6edf7;font-size:12px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}
+.table-action-button:hover:not(:disabled){background:#263852;border-color:#71829d}
+.table-action-button--danger{color:#ffb2b2;border-color:#68404a;background:#30212a}
+.table-action-button--danger:hover:not(:disabled){background:#482a35;border-color:#a45b69}
+.table-action-button:focus-visible{outline:2px solid #e5a52a;outline-offset:2px}
+.table-action-button:disabled{opacity:.48;cursor:not-allowed}
 .icon-button{width:31px;height:31px;border:1px solid #35435c;border-radius:7px;background:#1b2940;color:#d8e0ed;cursor:pointer}
 .icon-button:disabled{opacity:.3;cursor:not-allowed}
 .danger-action{color:#ff9a9a}
